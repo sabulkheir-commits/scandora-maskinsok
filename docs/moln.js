@@ -13,7 +13,7 @@
   const origFetch = window.fetch.bind(window);
 
   // ---------- Lokal lagring ----------
-  const tom = () => ({ favoriter: {}, kalkyl: {}, bevakningar: [], koplogg: [], inst: {}, sajter: {}, konkurs: {}, nastaId: 1, github: {} });
+  const tom = () => ({ favoriter: {}, kalkyl: {}, bevakningar: [], koplogg: [], inst: {}, sajter: {}, konkurs: {}, uppskattning: {}, nastaId: 1, github: {} });
   function las() {
     try { return Object.assign(tom(), JSON.parse(localStorage.getItem(NYCKEL) || "{}")); } catch (e) { return tom(); }
   }
@@ -126,6 +126,8 @@
           const f = d.favoriter[a.id];
           a.fav = !!f; a.anteckning = f ? f.anteckning : null;
           a.salj_pris = d.kalkyl[a.id] ?? null;
+          const u = d.uppskattning[a.id];
+          if (u) a.uppskattat = { langd: u.langd_m, bredd: u.bredd_m, hojd: u.hojd_m, vikt: u.vikt_kg, metod: u.metod, kalla: u.kalla, url: u.url, motiv: u.motiv };
         });
         return svar(lista);
       }
@@ -182,6 +184,7 @@
         if (b.id === "*") {
           // Gäller alla poster som finns just nu
           const k = await jsonFil("konkurs.json", { poster: [] });
+          Object.assign(d, las());
           k.poster.forEach(p => { d.konkurs[p.id] = Object.assign(d.konkurs[p.id] || {}, { [b.falt]: Number(b.varde ?? 1) }); });
         } else d.konkurs[b.id] = Object.assign(d.konkurs[b.id] || {}, { [b.falt]: Number(b.varde ?? 1) });
         break;
@@ -189,13 +192,57 @@
         Object.entries(b.installningar || {}).forEach(([k, v]) => { if (k !== "anthropic_api_nyckel") d.inst[k] = v; });
         (b.sajter || []).forEach(s => { d.sajter[s.id] = { egen_avgift_procent: Number(s.egen_avgift_procent) || 0 }; });
         break;
-      case "/api/uppskatta":
-        throw new Error("uppskattning av mått finns bara i PC-versionen. Skriv in måtten själv i containertabellen");
+      case "/api/uppskatta": {
+        // Schablonmått per kategori och viktklass (samma tabell som PC-versionen använder utan API-nyckel)
+        if (d.uppskattning[b.id] && !b.tvinga) return svar(d.uppskattning[b.id]);
+        const lista = await jsonFil("annonser.json", []);
+        const a = lista.find(x => x.id === b.id) || {};
+        // Läs om lagringen efter väntan, så att flera samtidiga uppskattningar inte skriver över varandra
+        const d2 = las(); d2.uppskattning[b.id] = schablon(a); spara(d2);
+        return svar(d2.uppskattning[b.id]);
+      }
       default:
         return svar({ fel: "okänd" }, 404);
     }
     spara(d);
     return svar({ ok: true });
+  }
+
+  // ---------- Schablonmått (från PC-versionens uppskatta.py) ----------
+  const SCHABLON = {
+    "Kompaktmaskiner": [[1800, [3.6, 1.0, 2.3, 1600]], [3500, [4.4, 1.5, 2.5, 2900]], [6000, [5.5, 1.9, 2.6, 5200]]],
+    "Grävmaskiner": [[10000, [6.3, 2.3, 2.7, 8500]], [16000, [7.6, 2.5, 2.9, 14000]], [25000, [9.5, 2.8, 3.0, 21000]], [1e9, [11.2, 3.2, 3.3, 32000]]],
+    "Hjullastare": [[6000, [5.0, 1.8, 2.6, 4800]], [12000, [6.5, 2.4, 3.0, 9500]], [20000, [7.9, 2.7, 3.4, 16000]], [1e9, [9.0, 3.0, 3.6, 25000]]],
+    "Dumprar": [[4000, [3.6, 1.6, 2.3, 2500]], [15000, [6.0, 2.3, 3.0, 9000]], [1e9, [10.2, 2.9, 3.5, 23000]]],
+    "Väg & packning": [[2500, [2.6, 1.0, 2.5, 1500]], [8000, [4.5, 1.8, 2.8, 4500]], [1e9, [5.9, 2.3, 3.0, 11000]]],
+    "Liftar & teleskoplastare": [[4000, [2.5, 1.2, 2.3, 2500]], [1e9, [4.8, 2.3, 2.5, 8000]]],
+    "Truckar & lager": [[5000, [3.6, 1.2, 2.2, 3800]], [1e9, [5.0, 2.2, 3.0, 9000]]],
+    "Lastbilar & fordon": [[3500, [5.5, 2.0, 2.5, 2600]], [1e9, [8.5, 2.55, 3.4, 12000]]],
+    "Lastbilar med kran & lastväxlare": [[1e9, [9.0, 2.55, 3.6, 18000]]],
+    "Bussar & specialfordon": [[1e9, [12.0, 2.55, 3.3, 12500]]],
+    "Kranar": [[1e9, [10.0, 2.55, 3.5, 22000]]],
+    "Krossar & sorterverk": [[1e9, [14.0, 3.0, 3.4, 28000]]],
+    "Betongutrustning": [[1e9, [4.0, 2.0, 2.5, 3000]]],
+    "Skog": [[1e9, [9.5, 2.8, 3.8, 15000]]],
+    "Lantbruk": [[3000, [3.2, 1.6, 2.4, 2000]], [1e9, [4.5, 2.3, 3.0, 6000]]],
+    "Containrar & bodar": [[1e9, [6.06, 2.44, 2.59, 2300]]],
+    "Kraft, el & kompressorer": [[1500, [3.0, 1.4, 1.5, 900]], [1e9, [3.8, 1.5, 2.1, 3000]]],
+    "Redskap & reservdelar": [[1e9, [1.6, 1.2, 1.0, 400]]],
+    "Verkstad & industri": [[1e9, [2.0, 1.2, 1.8, 1500]]],
+  };
+  function schablon(a) {
+    let lista = SCHABLON[a.kategori || ""] || [];
+    let vikt = a.vikt_kg;
+    if (!vikt) { const m = (a.titel || "").match(/(\d+(?:[.,]\d)?)\s*(?:ton|t)\b/i); vikt = m ? parseFloat(m[1].replace(",", ".")) * 1000 : null; }
+    if (a.kategori === "Grävmaskiner" || a.kategori === "Hjullastare") lista = SCHABLON["Kompaktmaskiner"].concat(lista);
+    let val;
+    if (!lista.length) val = [4.0, 2.0, 2.4, 3000];
+    else if (!vikt && a.langd_m) val = lista.map(x => x[1]).reduce((p, v) => Math.abs(v[0] - a.langd_m) < Math.abs(p[0] - a.langd_m) ? v : p);
+    else if (vikt) val = (lista.find(x => vikt <= x[0]) || lista[lista.length - 1])[1];
+    else val = lista[Math.floor((lista.length - 1) / 2)][1];
+    return { langd_m: val[0], bredd_m: val[1], hojd_m: val[2], vikt_kg: vikt || val[3], metod: "schablon",
+      kalla: "Schablon för " + (a.kategori || "okänd kategori") + (vikt ? ` (${Math.round(vikt)} kg)` : ""), url: null,
+      motiv: "Typiska transportmått för kategorin – kontrollera före bokning.", tid: nu().slice(0, 16) };
   }
 
   window.fetch = function (input, init) {
@@ -241,8 +288,43 @@
     }
   };
 
+  // ---------- Nya fönster (t.ex. "Rapport för godkännande") ----------
+  // En app på hemskärmen kan inte öppna tomma webbläsarfönster. Innehållet visas i stället i ett helskärmslager med Stäng-knapp.
+  const origOpen = window.open.bind(window);
+  window.open = function (url, mal, egenskaper) {
+    if (url && url !== "about:blank") return origOpen(url, mal || "_blank", egenskaper);
+    const lager = document.createElement("div");
+    lager.className = "molnLager";
+    lager.innerHTML = `<div class="molnLagerHuvud"><button type="button" class="prim">✕ Stäng</button>
+      <button type="button">Skriv ut / dela</button></div><iframe title="Rapport"></iframe>`;
+    document.body.appendChild(lager);
+    const ram = lager.querySelector("iframe");
+    const [stang, skrivUt] = lager.querySelectorAll("button");
+    stang.onclick = () => lager.remove();
+    skrivUt.onclick = () => { try { ram.contentWindow.print(); } catch (e) {} };
+    const dok = ram.contentDocument;
+    dok.open();
+    return { document: { write: (h) => dok.write(h), writeln: (h) => dok.writeln(h), close: () => dok.close(), get body() { return dok.body; } },
+             print: () => ram.contentWindow.print(), focus() {}, close: () => lager.remove() };
+  };
+
   // ---------- Anpassningar av sidan för iPhone/iPad ----------
   document.addEventListener("DOMContentLoaded", () => {
+    // Alla fönster får en Stäng-knapp (✕) i rubriken, och ett tryck utanför fönstret stänger det
+    document.querySelectorAll("dialog").forEach(dlg => {
+      // Knappen ligger bredvid rubriken (inte i den), eftersom vissa rubriker skrivs om när fönstret öppnas
+      if (!dlg.querySelector(":scope > .molnStang")) {
+        const x = document.createElement("button");
+        x.type = "button"; x.className = "molnStang"; x.setAttribute("aria-label", "Stäng"); x.textContent = "✕";
+        x.onclick = (e) => { e.stopPropagation(); dlg.close(); };
+        dlg.insertBefore(x, dlg.firstChild);
+      }
+      dlg.addEventListener("click", (e) => {
+        if (e.target !== dlg) return;
+        const r = dlg.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+      });
+    });
     // Filterpanelen fälls ihop på smala skärmar
     const aside = document.querySelector("main > aside");
     if (aside) {

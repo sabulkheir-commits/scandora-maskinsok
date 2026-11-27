@@ -1,5 +1,5 @@
 /* Scandora Maskinsök – service worker: appen startar även utan nät och visar senast hämtade annonser. */
-const CACHE = "maskinsok-v1";
+const CACHE = "maskinsok-v2";
 const SKAL = ["./", "index.html", "moln.js", "logo.png", "manifest.webmanifest", "ikon-180.png"];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SKAL)).then(() => self.skipWaiting())));
