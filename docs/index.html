@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scandora Maskinsök</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maskinsök">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<script src="moln.js"></script>
+<style>
+  :root {
+    --marin: #1e3448; --marin-2: #2c4a63; --kram: #f6efe8; --kram-2: #ece0d5; --sand: #dbc9bd;
+    --guld: #b08d57; --text: #1e2a35; --mutad: #6b6560; --vit: #ffffff; --rod: #a33b2f; --gron: #2f6b4f; --gul: #a8741a;
+    --serif: "Book Antiqua", Palatino, "Palatino Linotype", Georgia, serif;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--kram); color: var(--text); font: 14px/1.45 var(--sans); }
+  header { background: var(--vit); border-bottom: 1px solid var(--sand); display: flex; align-items: center; gap: 16px;
+           padding: 10px 24px; position: sticky; top: 0; z-index: 20; flex-wrap: wrap; }
+  header img { height: 54px; }
+  header h1 { font: 600 24px var(--serif); letter-spacing: .12em; color: var(--marin); margin: 0; text-transform: uppercase; }
+  header .under { font-size: 11px; letter-spacing: .3em; color: var(--marin-2); text-transform: uppercase; }
+  header .hoger { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #statusrad { font-size: 12px; color: var(--mutad); max-width: 320px; text-align: right; }
+  button, .knapp { font: 600 13px var(--sans); border: 1px solid var(--marin); background: var(--vit); color: var(--marin);
+           padding: 8px 12px; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button.prim { background: var(--marin); color: var(--vit); }
+  button.liten, .knapp.liten { padding: 4px 8px; font-size: 12px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .bricka { background: var(--rod); color: var(--vit); border-radius: 10px; padding: 0 6px; font-size: 11px; margin-left: 4px; }
+  main { display: grid; grid-template-columns: 270px 1fr; gap: 20px; padding: 20px 24px; }
+  aside { background: var(--vit); border: 1px solid var(--sand); border-radius: 6px; padding: 16px; align-self: start;
+          position: sticky; top: 92px; max-height: calc(100vh - 110px); overflow: auto; }
+  aside h3, dialog h3 { font: 600 12px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--marin);
+             margin: 18px 0 8px; border-bottom: 1px solid var(--kram-2); padding-bottom: 4px; }
+  aside h3:first-child, dialog h3:first-child { margin-top: 0; }
+  label.val { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+  label.val small { margin-left: auto; color: var(--mutad); }
+  label.val.populär { font-weight: 700; color: var(--marin); background: #f4ead8; border-left: 3px solid var(--guld);
+                      margin: 1px -8px; padding: 3px 8px 3px 5px; border-radius: 2px; }
+  label.val.populär::after { content: "★"; color: var(--guld); margin-left: 4px; order: 3; }
+  label.val.populär small { order: 4; }
+  .popInfo { font-size: 11px; color: var(--guld); margin: -4px 0 6px; font-weight: 600; }
+  .etikett.pop { background: var(--guld); }
+  .stapel { background: var(--kram-2); border-radius: 4px; height: 26px; position: relative; overflow: hidden; margin: 4px 0 10px; }
+  .stapel > div { height: 100%; background: var(--marin); transition: width .3s; }
+  .stapel > div.full { background: var(--rod); } .stapel > div.nara { background: var(--guld); }
+  .stapelrad { display: flex; justify-content: space-between; font-size: 12px; margin-top: 6px; }
+  .stapelrad b { color: var(--marin); } .stapelrad .kvar { font-weight: 700; color: var(--gron); }
+  .ctyp { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .ctyp label { border: 1px solid var(--sand); border-radius: 6px; padding: 8px; cursor: pointer; font-size: 12px; }
+  .ctyp label.bast { border: 2px solid var(--gron); }
+  .ctyp label.ejplats { opacity: .5; }
+  .ctyp b { display: block; font-size: 13px; color: var(--marin); }
+  .ritning { background: var(--kram); border: 2px solid var(--marin); border-radius: 3px; position: relative; height: 90px; margin-bottom: 10px; }
+  .ritning div { position: absolute; background: rgba(30,52,72,.75); color: var(--vit); font-size: 10px; overflow: hidden;
+                 border: 1px solid var(--vit); padding: 1px 3px; white-space: nowrap; }
+  button.icont { background: var(--gron); color: var(--vit); border-color: var(--gron); }
+  .contvarde { border-top: 1px solid var(--kram-2); padding-top: 10px; }
+  .contvarde .totalt { background: var(--marin); color: var(--vit); }
+  .contvarde .totalt b { color: var(--vit); }
+  .contsek { border: 1px solid var(--kram-2); border-left: 4px solid var(--marin); border-radius: 6px; padding: 12px 14px; margin: 0 0 14px; }
+  .contsek.ej { border-left-color: var(--rod); }
+  .contsek h4 { font: 600 16px var(--serif); color: var(--marin); margin: 0 0 8px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .contsek h4 span { font: 600 13px var(--sans, inherit); color: var(--mutad); }
+  .konkpost { border: 1px solid var(--kram-2); border-left: 4px solid var(--sand); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
+  .konkpost.ny { border-left-color: var(--guld); background: #fffaf0; }
+  .konkrad { display: flex; justify-content: space-between; gap: 12px; }
+  .konkrad a { color: var(--marin); }
+  .contknapp { margin-left: 8px; background: var(--gron); color: var(--vit); border-radius: 10px; padding: 1px 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .contknapp.nara { background: var(--gul); }
+  .contknapp.full { background: var(--rod); }
+  .contbyte { flex-basis: 100%; font-size: 12px; color: var(--gul); background: #fbf3e0; border-left: 3px solid var(--guld); padding: 4px 8px; border-radius: 3px; }
+  .contbyte.flera { color: var(--rod); border-left-color: var(--rod); background: #f8e9e6; }
+  input[type=search], input[type=number], input[type=text], input[type=password], input[type=date], input[type=time], select, textarea {
+    width: 100%; padding: 7px 9px; border: 1px solid var(--sand); border-radius: 4px; font: 13px var(--sans); background: var(--vit); }
+  .verktyg { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .verktyg select { width: auto; }
+  .antal { font: 600 15px var(--serif); color: var(--marin); }
+  .kassarad { font-size: 12px; color: var(--mutad); }
+  #lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+  .kort { background: var(--vit); border: 1px solid var(--sand); border-radius: 6px; overflow: hidden; display: flex;
+          flex-direction: column; position: relative; }
+  .kort.markerad { border: 2px solid var(--guld); box-shadow: 0 0 0 3px rgba(176,141,87,.15); }
+  .kort.avslutad { opacity: .55; }
+  .bild { aspect-ratio: 4/3; background: var(--kram-2) center/cover no-repeat; display: block; position: relative; cursor: zoom-in; }
+  .bild .ingen { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mutad); font-size: 12px; }
+  .etiketter { position: absolute; left: 8px; top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .etikett { background: rgba(30,52,72,.9); color: var(--vit); font-size: 11px; padding: 2px 7px; border-radius: 3px; }
+  .etikett.konkurs { background: var(--rod); }
+  .etikett.fast { background: var(--gron); }
+  .etikett.marke { background: var(--guld); }
+  .stjarna { position: absolute; right: 8px; top: 8px; background: rgba(255,255,255,.92); border: none; border-radius: 50%;
+             width: 34px; height: 34px; font-size: 18px; padding: 0; color: var(--guld); }
+  .innehall { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .innehall h2 { font: 600 15px var(--serif); margin: 0; color: var(--marin); }
+  .innehall h2 a { color: inherit; text-decoration: none; }
+  .innehall h2 a:hover { text-decoration: underline; }
+  .kalla { font-size: 11px; color: var(--mutad); text-transform: uppercase; letter-spacing: .08em; }
+  .fakta { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 13px; }
+  .fakta span { color: var(--mutad); }
+  .sa { font-size: 12px; padding: 4px 8px; border-radius: 4px; cursor: help; }
+  .sa.rod { background: #f6e1dd; color: var(--rod); }
+  .sa.gul { background: #f7ecd6; color: var(--gul); }
+  .sa b { font-weight: 700; }
+  .info { font-size: 12px; color: var(--mutad); }
+  .info a { color: var(--marin-2); }
+  .kalkyl { background: var(--kram); border-radius: 4px; padding: 8px 10px; font-size: 12px; display: grid; gap: 4px; }
+  .kalkyl .rad { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .kalkyl input { width: 120px; padding: 3px 6px; font-size: 12px; text-align: right; }
+  .plus { color: var(--gron); font-weight: 700; }
+  .minus { color: var(--rod); font-weight: 700; }
+  .pris { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--kram-2);
+          padding-top: 8px; margin-top: auto; }
+  .pris .belopp { font: 600 18px var(--serif); color: var(--marin); }
+  .pris .total { font-size: 12px; color: var(--mutad); text-align: right; cursor: help; }
+  .pris .total b { color: var(--text); }
+  .knapprad { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ai { color: var(--guld); cursor: help; }
+  .varning { color: var(--rod); font-weight: 600; }
+  .tidkvar.snart { color: var(--rod); font-weight: 600; }
+  .anteckning { font-size: 12px; }
+  .tom { text-align: center; padding: 60px 20px; color: var(--mutad); background: var(--vit); border: 1px dashed var(--sand); border-radius: 6px; }
+  dialog { border: 1px solid var(--sand); border-radius: 8px; padding: 0; max-width: 820px; width: 94vw; }
+  dialog.bred { max-width: 1320px; }
+  dialog::backdrop { background: rgba(30,52,72,.35); }
+  dialog .huvud { background: var(--marin); color: var(--vit); padding: 12px 18px; font: 600 16px var(--serif); letter-spacing: .06em; }
+  dialog .kropp { padding: 18px; max-height: 72vh; overflow: auto; }
+  dialog .fot { padding: 12px 18px; border-top: 1px solid var(--kram-2); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--kram-2); vertical-align: top; }
+  th { color: var(--marin); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  td input { padding: 4px 6px; font-size: 12px; }
+  .falt { display: grid; grid-template-columns: 1fr 170px; gap: 8px 14px; align-items: center; margin-bottom: 8px; }
+  .hjalp { font-size: 12px; color: var(--mutad); }
+  .galleri { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .galleri img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 4px; cursor: zoom-in; }
+  .stor { width: 100%; max-height: 60vh; object-fit: contain; background: #000; border-radius: 4px; margin-bottom: 10px; }
+  .annonstext { font-size: 14px; line-height: 1.55; }
+  .radtext { white-space: pre-wrap; font-size: 12px; color: var(--mutad); max-height: 320px; overflow: auto; background: var(--kram); padding: 10px; border-radius: 4px; }
+  .sektion { margin: 0 0 14px; padding: 12px 14px; background: var(--vit); border: 1px solid var(--kram-2); border-radius: 6px; }
+  .sektion h4, .sektion summary { font: 600 15px var(--serif); color: var(--marin); letter-spacing: .04em; margin: 0 0 8px; cursor: default; }
+  .sektion summary { cursor: pointer; margin: 0; }
+  details.sektion[open] summary { margin-bottom: 8px; }
+  .sektion p { margin: 0 0 8px; max-width: 75ch; }
+  .spec { display: grid; grid-template-columns: minmax(130px, max-content) 1fr; gap: 4px 18px; margin: 0 0 8px; }
+  .spec dt { color: var(--mutad); font-size: 13px; }
+  .spec dd { margin: 0; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span { background: var(--kram); border: 1px solid var(--kram-2); border-radius: 12px; padding: 2px 10px; font-size: 12px; }
+  .fakta { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 6px; }
+  .fakta div { background: var(--kram); border-radius: 4px; padding: 8px 10px; }
+  .fakta span { display: block; font-size: 11px; color: var(--mutad); text-transform: uppercase; letter-spacing: .06em; }
+  .fakta b { font: 600 15px var(--serif); color: var(--marin); }
+  .uppsk { background: var(--guld); color: var(--vit); border-radius: 3px; padding: 1px 6px; font-size: 11px; font-weight: 600; }
+  input.uppskfalt { font-style: italic; background: #fbf3e0; }
+  .toast { position: fixed; right: 20px; bottom: 20px; background: var(--marin); color: var(--vit); padding: 12px 16px; border-radius: 6px;
+           box-shadow: 0 4px 16px rgba(0,0,0,.2); max-width: 360px; z-index: 50; font-size: 13px; }
+  .summa { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 12px; }
+  .summa div { background: var(--kram); padding: 8px 12px; border-radius: 4px; }
+  .summa b { display: block; font: 600 16px var(--serif); color: var(--marin); }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } aside { position: static; max-height: none; } }
+  /* iPhone/iPad */
+  #filterKnapp { display: none; }
+  @media (max-width: 860px) {
+    #filterKnapp { display: block; width: 100%; padding: 10px; }
+    aside { display: none; } aside.oppen { display: block; }
+    main { padding: 12px; gap: 12px; }
+    #lista { grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); }
+  }
+  @media (max-width: 700px) {
+    header { position: static; padding: 8px 12px; gap: 6px 10px; }
+    header img { height: 40px; }
+    header h1 { font-size: 19px; }
+    header .hoger { margin-left: 0; width: 100%; gap: 6px; }
+    header .hoger > label { flex: 1 1 100%; }
+    header .hoger > label select { flex: 1; }
+    #statusrad { flex: 1 1 100%; max-width: none; text-align: left; order: 10; }
+    header .hoger button { padding: 7px 9px; font-size: 12px; }
+    #hamtaKnapp { flex: 1 1 100%; padding: 10px; font-size: 14px; }
+    input, select, textarea { font-size: 16px; }
+    dialog { width: 100vw; max-width: 100vw; max-height: 100dvh; margin: 0; border-radius: 0; }
+    dialog .kropp { max-height: calc(100dvh - 120px); padding: 12px; }
+    .falt { grid-template-columns: 1fr 120px; }
+    .toast { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Scandora Trade Group">
+  <div><h1>Maskinsök</h1><div class="under">Scandora Trade Group</div></div>
+  <div class="hoger">
+    <label style="display:flex;align-items:center;gap:6px;font-weight:600;color:var(--marin)">Målmarknad
+      <select id="marknad" style="width:auto"></select></label>
+    <div id="statusrad">Laddar …</div>
+    <button onclick="visaBevakningar()">Bevakningar<span id="bevBricka"></span></button>
+    <button onclick="visaContainer()">Container<span id="contBricka"></span></button>
+    <button onclick="visaKonkurs()">Konkursanbud<span id="konkBricka"></span></button>
+    <button onclick="visaKoplogg()">Köplogg</button>
+    <button onclick="visaAnalys()">Analys</button>
+    <button onclick="visaStatus()">Sajtstatus</button>
+    <button onclick="visaInstallningar()">Inställningar</button>
+    <button class="prim" id="hamtaKnapp" onclick="hamta()">Hämta nya annonser</button>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <h3>Sök</h3>
+    <input type="search" id="sok" placeholder="Märke, modell, ort …">
+
+    <h3>Marknad: <span id="marknadNamn"></span></h3>
+    <div class="hjalp" id="marknadInfo" style="margin-bottom:6px"></div>
+    <label class="val"><input type="checkbox" id="fForbud" checked> Dölj importförbud för marknaden</label>
+    <label class="val"><input type="checkbox" id="f15" checked> Dölj för gamla för marknaden</label>
+    <label class="val" style="padding-left:24px">Egen maxålder <input type="number" id="egenAlder" min="1" style="width:64px;padding:3px 6px"> år</label>
+    <label class="val" style="padding-left:24px"><input type="checkbox" id="fOkantAr" checked> Visa maskiner med okänt år</label>
+    <label class="val"><input type="checkbox" id="fAC"> Bara med AC i hytten <small id="acTips"></small></label>
+    <label class="val"><input type="checkbox" id="fVinter"> Dölj vinterutrustning</label>
+
+    <h3>Scandora-filter</h3>
+    <label class="val"><input type="checkbox" id="f150"> Max 150 000 kr <small>Almi</small></label>
+    <label class="val"><input type="checkbox" id="f300"> Max 300 000 kr <small>Privat lån</small></label>
+    <label class="val"><input type="checkbox" id="fMarke" checked> Markera Volvo, Cat, Komatsu</label>
+    <label class="val" style="padding-left:24px"><input type="checkbox" id="fBaraMarke"> Visa bara dessa märken</label>
+    <label class="val"><input type="checkbox" id="fExport"> Dölj "ej för export"</label>
+    <label class="val"><input type="checkbox" id="fDubbletter" checked> Slå ihop dubbletter</label>
+    <label class="val"><input type="checkbox" id="fKassa"> Bara det kassan räcker till</label>
+
+    <details id="flerFilter"><summary style="cursor:pointer;font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--marin);margin:18px 0 8px">Fler filter</summary>
+      <label class="val"><input type="checkbox" id="fContainer"> Ryms i container</label>
+      <label class="val">Max timmar <input type="number" id="maxTimmar" step="500" placeholder="alla" style="width:90px;padding:3px 6px"></label>
+      <label class="val">Slutar inom <select id="slutarInom" style="width:auto;padding:3px 6px"><option value="">alla</option><option value="24">24 h</option><option value="48">48 h</option><option value="168">7 dagar</option></select></label>
+      <label class="val"><input type="checkbox" id="fRes"> Inget eller uppnått reservationspris</label>
+      <label class="val"><input type="checkbox" id="fKonkurs"> Bara konkursbon</label>
+      <label class="val"><input type="checkbox" id="fRedskap"> Komplett med redskap</label>
+      <label class="val"><input type="checkbox" id="fGlobala"> Bara kända globala märken</label>
+      <label class="val"><input type="checkbox" id="fCE"> CE-märkning anges</label>
+      <label class="val"><input type="checkbox" id="fService"> Servicehistorik anges</label>
+    </details>
+
+    <h3>Kategori</h3>
+    <div class="popInfo" id="popInfo"></div>
+    <button class="liten" style="margin-bottom:6px" onclick="valjPopulara()">Visa bara populära kategorier</button>
+    <div id="kategorier"></div>
+
+    <h3>Försäljning</h3>
+    <div id="saljtyper"></div>
+
+    <h3>Källa</h3>
+    <div id="kallor"></div>
+
+    <h3>Visa</h3>
+    <label class="val"><input type="checkbox" id="fAvslutade"> Visa avslutade auktioner</label>
+    <label class="val"><input type="checkbox" id="fFavoriter"> Bara bevakade ★</label>
+    <label class="val"><input type="checkbox" id="fUtanPris"> Visa annonser utan pris</label>
+    <label class="val"><input type="checkbox" id="fBaraVinst"> Bara med säljpris ifyllt</label>
+  </aside>
+
+  <section>
+    <div class="verktyg">
+      <span class="antal" id="antal"></span>
+      <span class="kassarad" id="kassarad"></span>
+      <span style="margin-left:auto"></span>
+      <button class="liten" onclick="sparaBevakningFraga()">Spara sökningen som bevakning</button>
+      <button class="liten" onclick="exporteraCsv()">Exportera till Excel</button>
+      <button class="liten" onclick="rapport()">Rapport för godkännande</button>
+      <span>Sortera:</span>
+      <select id="sortering">
+        <option value="nyast">Senast inlagt</option>
+        <option value="tidkvar">Tid kvar (slutar snart först)</option>
+        <option value="prisUpp">Pris stigande</option>
+        <option value="prisNer">Pris fallande</option>
+        <option value="totalUpp">Totalkostnad stigande</option>
+        <option value="vinstNer">Vinst högst</option>
+        <option value="marginalNer">Marginal högst</option>
+        <option value="arNer">Årsmodell nyast</option>
+        <option value="timUpp">Timmar lägst</option>
+        <option value="kmUpp">Närmast Varberg</option>
+      </select>
+    </div>
+    <div id="lista"></div>
+  </section>
+</main>
+
+<dialog id="dlgStatus">
+  <div class="huvud">Sajtstatus – senaste hämtning</div>
+  <div class="kropp">
+    <p class="hjalp">Här ser du hur många annonser varje sajt gav. Visar en sajt 0 annonser eller "Blockerad" behöver
+      inläsningen för den sajten justeras, eller så tillåter sajten inte automatisk hämtning.</p>
+    <table><thead><tr><th>Sajt</th><th>Status</th><th>Annonser</th><th>Tid</th><th>Detaljer</th></tr></thead>
+      <tbody id="statusTabell"></tbody></table>
+  </div>
+  <div class="fot"><button onclick="dlgStatus.close()">Stäng</button></div>
+</dialog>
+
+<dialog id="dlgDetalj" class="bred">
+  <div class="huvud" id="detaljTitel">Annons</div>
+  <div class="kropp" id="detaljKropp"></div>
+  <div class="fot"><a class="knapp" id="detaljLank" target="_blank" rel="noopener">Öppna annonsen</a><button onclick="dlgDetalj.close()">Stäng</button></div>
+</dialog>
+
+<dialog id="dlgBev">
+  <div class="huvud">Bevakningar</div>
+  <div class="kropp">
+    <p class="hjalp">En bevakning sparar sökning och filter. Efter varje hämtning får du en Windows-avisering om nya maskiner som matchar.
+      Klicka på "Visa" för att använda bevakningen.</p>
+    <table><thead><tr><th>Namn</th><th>Villkor</th><th>Nya</th><th></th></tr></thead><tbody id="bevTabell"></tbody></table>
+  </div>
+  <div class="fot"><button onclick="dlgBev.close(); sparaBevakningFraga()">Spara nuvarande sökning</button><button onclick="dlgBev.close()">Stäng</button></div>
+</dialog>
+
+<dialog id="dlgKop" class="bred">
+  <div class="huvud">Köplogg</div>
+  <div class="kropp">
+    <div class="summa" id="kopSumma"></div>
+    <table><thead><tr><th>Maskin</th><th>Köpt</th><th>Pris</th><th>Avgift</th><th>Transport</th><th>Frakt</th><th>Övrigt</th>
+      <th>Såld för</th><th>Såld</th><th>Marknad</th><th>Kund</th><th>Vinst</th><th></th></tr></thead><tbody id="kopTabell"></tbody></table>
+    <p class="hjalp">Alla belopp exklusive moms. Ändra direkt i tabellen, det sparas automatiskt. Underlaget kan exporteras till bokföringen.</p>
+  </div>
+  <div class="fot"><button onclick="nyKop()">Lägg till manuellt</button><button onclick="exporteraKopCsv()">Exportera till Excel</button><button onclick="dlgKop.close()">Stäng</button></div>
+</dialog>
+
+<dialog id="dlgCont" class="bred">
+  <div class="huvud">Fyll en container – frakt till <span id="contHamn"></span></div>
+  <div class="kropp">
+    <p class="hjalp" id="contFraktInfo"></p>
+    <p class="hjalp">Markera maskiner med "Lägg i container". Programmet packar dem på containergolvet (maskiner staplas inte) och visar
+      vilken lastbärare som är billigast och hur mycket plats som finns kvar. Saknas mått i annonsen söker programmet upp tillverkarens mått (kräver Anthropic-nyckel, annars används
+      ett schablonvärde för kategorin). Uppskattade värden är markerade och kan skrivas över i tabellen.</p>
+    <div class="hjalp" style="margin-bottom:4px"><b>Huvudtyp av container</b> – Automatiskt väljer den billigaste uppdelningen. När en container blir full läggs en ny till.</div>
+    <div class="ctyp" id="contTyper"></div>
+    <div class="summa" id="contSumma"></div>
+    <div class="summa contvarde" id="contVarde"></div>
+    <div id="contLista"></div>
+    <div id="contUtanfor"></div>
+    <h3>Får plats i det som är kvar</h3>
+    <div id="contForslag" class="hjalp"></div>
+    <p class="hjalp">Måtten för lastbärarna är typiska innermått. Kontrollera alltid med rederiet, och tänk på surrning och lastsäkring.
+      Fraktpriserna är antaganden som du ändrar under Inställningar för vald marknad.</p>
+  </div>
+  <div class="fot"><button onclick="tomContainer()">Töm containern</button><button onclick="dlgCont.close()">Stäng</button></div>
+</dialog>
+
+<dialog id="dlgKonk" class="bred">
+  <div class="huvud">Konkursanbud – försäljningar från konkursbon</div>
+  <div class="kropp">
+    <p class="hjalp">Hämtas från konkursförvaltare och advokatbyråer vid varje hämtning. Du får en avisering när något nytt med varulager,
+      maskiner, fordon eller elektronik dyker upp. Bud lämnas direkt till konkursförvaltaren enligt anbudsunderlaget.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <input id="konkSok" placeholder="Sök, t.ex. mobil, lager, Göteborg" style="flex:1;min-width:220px" oninput="ritaKonkurs()">
+      <div id="konkTyper" class="chips"></div>
+      <label class="hjalp"><input type="checkbox" id="konkBaraIntr" checked onchange="ritaKonkurs()"> Bara varulager, maskiner, fordon, elektronik</label>
+      <label class="hjalp"><input type="checkbox" id="konkDoljGamla" checked onchange="ritaKonkurs()"> Dölj passerad sista dag</label>
+    </div>
+    <div id="konkLista"></div>
+    <details class="sektion" style="margin-top:14px"><summary>Källor (<span id="konkAntalKallor"></span>)</summary>
+      <table><thead><tr><th>Källa</th><th>Status</th><th>Antal</th><th>Senast</th><th></th></tr></thead><tbody id="konkKallor"></tbody></table></details>
+  </div>
+  <div class="fot"><button onclick="markeraKonkurs('*','last')">Markera alla som lästa</button>
+    <button onclick="hamtaKonkurs()">Hämta konkursanbud nu</button><button onclick="dlgKonk.close()">Stäng</button></div>
+</dialog>
+
+<dialog id="dlgAnalys" class="bred">
+  <div class="huvud">Analys – <span id="analysMarknad"></span></div>
+  <div class="kropp">
+    <h3>Utbud och lönsamhet per kategori (aktiva annonser)</h3>
+    <table><thead><tr><th>Kategori</th><th>Annonser</th><th>Snittpris</th><th>Snitt totalkostnad</th><th>Förväntat säljpris</th><th>Snittmarginal</th>
+      <th>Sålda (historik)</th><th>Snitt slutpris</th></tr></thead><tbody id="analysTabell"></tbody></table>
+    <h3>Dina affärer per kategori och marknad (köploggen)</h3>
+    <table><thead><tr><th>Kategori</th><th>Marknad</th><th>Köpta</th><th>Sålda</th><th>Snittvinst</th><th>Snittmarginal</th></tr></thead><tbody id="analysKop"></tbody></table>
+    <p class="hjalp">Förväntat säljpris hämtas från Inställningar för vald marknad. Ju fler affärer i köploggen, desto säkrare blir analysen.</p>
+  </div>
+  <div class="fot"><button onclick="dlgAnalys.close()">Stäng</button></div>
+</dialog>
+
+<dialog id="dlgInst" class="bred">
+  <div class="huvud">Inställningar</div>
+  <div class="kropp">
+    <h3>Kassa och lönsamhet</h3>
+    <div class="falt"><label>Tillgänglig kassa just nu (kr)</label><input type="number" id="iKassa"></div>
+    <div class="falt"><label>Önskad marginal för maxbud (%)</label><input type="number" id="iMarginal"></div>
+    <p class="hjalp">Maxbud = det högsta du kan bjuda och ändå få önskad marginal på förväntat säljpris på vald målmarknad.</p>
+    <h3>Förväntat säljpris per kategori – <span class="instMarknad"></span> (kr, exkl. moms)</h3>
+    <div id="saljKategorier" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 18px"></div>
+    <p class="hjalp">Används när du inte fyllt i säljpris på en enskild maskin. Hämta riktiga priser från era saudiska importörer. 0 = ingen kalkyl.</p>
+
+    <h3>Kostnader i totalkalkylen</h3>
+    <div class="falt"><label>Transport till hamnen i Göteborg (kr/km)</label><input type="number" id="iKrKm"></div>
+    <div class="falt"><label>Minsta transportkostnad (kr)</label><input type="number" id="iTranspMin"></div>
+    <div class="falt"><label>Inspektion/besiktning per maskin (kr)</label><input type="number" id="iInspektion"></div>
+    <h3>Frakt till <span class="instMarknad"></span></h3>
+    <div class="falt"><label>Hamn/destination</label><input type="text" id="mHamn"></div>
+    <div class="falt"><label>Container 40 fot (kr)</label><input type="number" id="mContainer"></div>
+    <div class="falt"><label>Ro-ro (kr per fraktton)</label><input type="number" id="mRoro"></div>
+    <div class="falt"><label>Ro-ro, minsta kostnad (kr)</label><input type="number" id="mRoroMin"></div>
+    <div class="falt"><label>Frakt när vikt/mått saknas (kr)</label><input type="number" id="mSchablon"></div>
+    <div class="falt"><label>Container 20 fot (kr)</label><input type="number" id="m20"></div>
+    <div class="falt"><label>Container 40 fot high cube (kr)</label><input type="number" id="m40hc"></div>
+    <div class="falt"><label>Open top 40 fot (kr)</label><input type="number" id="mOT"></div>
+    <div class="falt"><label>Flat rack 20 fot (kr)</label><input type="number" id="mFR20"></div>
+    <div class="falt"><label>Flat rack 40 fot (kr)</label><input type="number" id="mFR40"></div>
+    <p class="hjalp" id="mKallor"></p>
+    <div class="falt"><label>Växelkurs EUR → SEK</label><input type="number" step="0.01" id="iEur"></div>
+    <div class="falt"><label>Växelkurs GBP → SEK</label><input type="number" step="0.01" id="iGbp"></div>
+    <div class="falt"><label>Växelkurs NOK → SEK</label><input type="number" step="0.01" id="iNok"></div>
+    <div class="falt"><label>Växelkurs DKK → SEK</label><input type="number" step="0.01" id="iDkk"></div>
+    <label class="val"><input type="checkbox" id="iMoms"> Momsen är avdragsgill (räkna på pris exkl. moms)</label>
+    <p class="hjalp">Fraktton = det största av vikt i ton och volym i m³. Maskiner som ryms i en 40-fots container (max 11,9 × 2,3 × 2,3 m
+      och 26 ton) räknas som container, övriga som ro-ro. Alla fraktpriser är antaganden – byt mot offerter från speditörerna.</p>
+
+    <div style="display:none">
+    <h3>Automatik och påminnelser</h3>
+    <div class="falt"><label>Hämta automatiskt varje dag klockan (tomt = av)</label><input type="time" id="iAutoKlockan"></div>
+    <div class="falt"><label>…eller var X:e timme (0 = av)</label><input type="number" id="iAutoTimmar"></div>
+    <div class="falt"><label>Påminn om stjärnmärkta auktioner (minuter före slut, 0 = av)</label><input type="number" id="iPaminn"></div>
+    <p class="hjalp">Automatiken och aviseringarna fungerar så länge programmet är igång (det svarta fönstret). Aviseringarna visas i Windows.</p>
+
+    <h3>AI-uppskattning av årsmodell</h3>
+    <div class="falt"><label>Anthropic API-nyckel (valfri)</label><input type="password" id="iNyckel" placeholder="sk-ant-…"></div>
+    <p class="hjalp">Med en nyckel uppskattar Claude årsmodellen för maskiner där annonsen saknar årtal. Nyckeln skapas på
+      console.anthropic.com, kostar några öre per maskin och sparas bara i config.json på din dator.</p>
+    </div>
+
+    <h3>Sajter och köparavgifter</h3>
+    <table><thead><tr><th>Hämtas</th><th>Sajt</th><th>Köparavgift</th><th>Egen %</th></tr></thead><tbody id="sajtTabell"></tbody></table>
+    <p class="hjalp">Avgiften som annonsen själv anger används alltid i första hand. "Egen %" används bara när annonsen saknar uppgift,
+      till exempel för Klaravik där avgiften visas först när du är inloggad. * vid totalkostnaden betyder att avgiften inte är känd.</p>
+  </div>
+  <div class="fot"><button onclick="dlgInst.close()">Avbryt</button><button class="prim" onclick="sparaInstallningar()">Spara</button></div>
+</dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let annonser = [], inst = {}, sajter = [], bevakningar = [], koplista = [], senastVisadeAvisering = "";
+const KATEGORIORDNING = ["Kompaktmaskiner","Grävmaskiner","Hjullastare","Dumprar","Väg & packning","Liftar & teleskoplastare","Kranar",
+  "Betongutrustning","Krossar & sorterverk","Truckar & lager","Skog","Lantbruk","Lastbilar & fordon","Lastbilar med kran & lastväxlare",
+  "Bussar & specialfordon","Kraft, el & kompressorer","Containrar & bodar","Redskap & reservdelar","Verkstad & industri","Övrigt"];
+const valda = { kategori: new Set(), saljtyp: new Set(), kalla: new Set() };
+const FILTER_IDS = ["f15","fOkantAr","f150","f300","fMarke","fBaraMarke","fExport","fForbud","fAC","fVinter","fContainer","fRes","fKonkurs","fRedskap",
+  "fGlobala","fCE","fService","fDubbletter","fKassa","fAvslutade","fFavoriter","fUtanPris","fBaraVinst"];
+const VARDE_IDS = ["egenAlder","maxTimmar","slutarInom"];
+const LASTBIL = ["Lastbilar & fordon","Lastbilar med kran & lastväxlare","Bussar & specialfordon"];
+const EJ_MASKIN = ["Redskap & reservdelar","Verkstad & industri","Övrigt"];
+const GLOBALA = ["volvo","caterpillar","komatsu","hitachi","liebherr","jcb","john deere","scania","kubota","doosan","develon","hyundai","case",
+  "new holland","takeuchi","bobcat","atlas copco","sandvik","mercedes","man","manitou","jungheinrich","linde","toyota","bomag","dynapac","hamm","genie","jlg"];
+const marknad = () => (inst.marknader || []).find(m => m.id === inst.vald_marknad) || (inst.marknader || [])[0] || { regler: [], max_alder: {}, frakt: {} };
+const grupp = (a) => LASTBIL.includes(a.kategori) ? "lastbilar" : EJ_MASKIN.includes(a.kategori) ? "ovrigt" : "maskiner";
+const harFlagga = (a, f) => (a.flaggor || []).includes(f);
+
+const kr = (v) => v == null || isNaN(v) ? "–" : Math.round(v).toLocaleString("sv-SE") + " kr";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MARKERADE = () => (inst.markerade_marken || ["Volvo","Caterpillar","Komatsu"]).map(m => m.toLowerCase());
+const AR = new Date().getFullYear();
+const lokalIso = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 19); };
+const post = (url, data) => fetch(url, { method: "POST", body: JSON.stringify(data) });
+
+function lagra() { try { localStorage.setItem("scandoraFilter", JSON.stringify({
+  ids: FILTER_IDS.reduce((o,i)=>(o[i]=$(i).checked,o),{}), varden: VARDE_IDS.reduce((o,i)=>(o[i]=$(i).value,o),{}), sok: $("sok").value,
+  sortering: $("sortering").value, kategori: [...valda.kategori], saljtyp: [...valda.saljtyp], kalla: [...valda.kalla] })); } catch(e) {} }
+function aterstall(d) { try { d = d || JSON.parse(localStorage.getItem("scandoraFilter") || "null"); if (!d) return;
+  Object.entries(d.ids || {}).forEach(([k,v]) => $(k) && ($(k).checked = v)); $("sortering").value = d.sortering || "nyast";
+  Object.entries(d.varden || {}).forEach(([k,v]) => $(k) && ($(k).value = v));
+  if (d.sok != null) $("sok").value = d.sok;
+  ["kategori","saljtyp","kalla"].forEach(k => { valda[k].clear(); (d[k]||[]).forEach(v => valda[k].add(v)); }); } catch(e) {} }
+
+/* ---------- Kostnader ---------- */
+function regel(g, pris) {
+  let v = pris * (Number(g.procent) || 0) / 100;
+  if (g.min) v = Math.max(v, Number(g.min));
+  if (g.max) v = Math.min(v, Number(g.max));
+  return v + (Number(g.fast) || 0);
+}
+
+function kopAvgift(a, sajt, pris) {
+  const r = sajt.avgift || {};
+  if (a.avgift) return { kr: regel(a.avgift, pris), kalla: "enligt annonsen" };
+  if (Number(sajt.egen_avgift_procent) > 0) return { kr: pris * sajt.egen_avgift_procent / 100 + (Number(r.fast) || 0), kalla: "din uppskattning" };
+  if (r.stegvis) {  // T.ex. Euro Auctions: 10 % på första 4 500 och 2,5 % på resten, i annonsens valuta
+    const kurser = { EUR: Number(inst.eur_till_sek) || 11, GBP: Number(inst.gbp_till_sek) || 13.2 };
+    const kurs = kurser[a.valuta] || kurser[r.valuta] || 1, p = pris / kurs;
+    let kvar = p, forra = 0, v = 0;
+    for (const [upp, proc] of r.stegvis) { const del = upp == null ? kvar : Math.min(kvar, upp - forra); v += Math.max(0, del) * proc / 100; kvar -= Math.max(0, del); forra = upp ?? forra; if (kvar <= 0) break; }
+    return { kr: v * kurs + (Number(r.fast) || 0), kalla: "sajtens prislista" };
+  }
+  if (r.trappa) {
+    const kurs = r.valuta === "EUR" ? Number(inst.eur_till_sek) : 1, p = pris / kurs;
+    for (const [upp, proc, min, fast] of r.trappa)
+      if (upp == null || p <= upp) return { kr: (fast ? fast : Math.max(p * proc / 100, min)) * kurs, kalla: "sajtens prislista" };
+  }
+  if (r.procent || r.fast) return { kr: regel(r, pris), kalla: r.okand ? "delvis okänd" : "sajtens prislista", okand: !!r.okand };
+  return { kr: 0, kalla: r.okand ? "okänd" : "ingen", okand: !!r.okand };
+}
+
+function iContainer(a) {
+  const L = a.langd_m, B = a.bredd_m, H = a.hojd_m, kg = a.vikt_kg;
+  return !!(L && B && H) && L <= 11.9 && B <= 2.3 && H <= 2.3 && (!kg || kg <= 26000);
+}
+function sjofrakt(a) {
+  const L = a.langd_m, B = a.bredd_m, H = a.hojd_m, kg = a.vikt_kg;
+  const f = marknad().frakt || {};
+  if (!kg && !(L && B && H)) return { kr: Number(f.schablon_kr), typ: "schablon (vikt/mått saknas)" };
+  const ton = (kg || 0) / 1000, volym = (L && B && H) ? L * B * H : 0, fraktton = Math.max(ton, volym);
+  const iContainer = (!L || L <= 11.9) && (!B || B <= 2.3) && (!H || H <= 2.3) && (!kg || kg <= 26000) && (L && B && H);
+  if (iContainer) return { kr: Number(f.container_kr), typ: "40-fots container" };
+  return { kr: Math.max(Number(f.roro_minimum_kr), fraktton * Number(f.roro_kr_per_fraktton)),
+           typ: `ro-ro, ${fraktton.toFixed(1)} fraktton` };
+}
+
+function totalkostnad(a, pris = a.pris_sek_exkl) {
+  if (pris == null) return null;
+  const sajt = sajter.find(s => s.id === a.sajt) || {};
+  const avg = kopAvgift(a, sajt, pris), frakt = sjofrakt(a);
+  const bas = inst.moms_avdragsgill === false ? pris * 1.25 : pris;
+  const transport = a.km_goteborg != null ? Math.max(inst.transport_minimum_kr, a.km_goteborg * inst.transport_kr_per_km) : inst.transport_minimum_kr;
+  const delar = { "Pris exkl. moms": bas, [`Köparavgift (${avg.kalla})`]: avg.kr, "Transport till Göteborg": transport,
+                  "Inspektion": inst.inspektion_kr, [`Frakt till ${marknad().frakt?.hamn || "destination"} (${frakt.typ})`]: frakt.kr };
+  const summa = Object.values(delar).reduce((s,v)=>s+(Number(v)||0),0);
+  // Likviditet: moms på pris och avgift betalas direkt och kommer tillbaka via momsdeklarationen
+  const momsUt = (pris + avg.kr) * 0.25;
+  return { summa, delar, avgift: avg.kr, transport, frakt: frakt.kr, transportOkand: a.km_goteborg == null, avgiftOkand: avg.okand,
+           kassabehov: summa + momsUt, momsUt };
+}
+
+function saljPris(a) {
+  if (a.salj_pris) return { kr: a.salj_pris, kalla: "ditt pris" };
+  const k = Number((marknad().salj_pris_kategori || {})[a.kategori] || 0);
+  return k ? { kr: k, kalla: `snitt ${a.kategori}` } : null;
+}
+
+function lonsamhet(a) {
+  const sp = saljPris(a), tot = totalkostnad(a);
+  if (!sp) return null;
+  const res = { saljpris: sp.kr, kalla: sp.kalla };
+  if (tot) { res.vinst = sp.kr - tot.summa; res.marginal = res.vinst / sp.kr * 100; }
+  // Maxbud: högsta bud där totalkostnaden ger önskad marginal
+  const mal = sp.kr * (1 - Number(inst.mal_marginal_procent || 25) / 100);
+  let lag = 0, hog = sp.kr;
+  if (totalkostnad(a, 0).summa > mal) res.maxbud = 0;
+  else { for (let i = 0; i < 40; i++) { const m = (lag + hog) / 2; if (totalkostnad(a, m).summa <= mal) lag = m; else hog = m; }
+         res.maxbud = Math.floor(lag / 500) * 500; }
+  return res;
+}
+
+/* ---------- Marknadsregler ---------- */
+function maxAlder(a) {
+  const m = marknad(), g = grupp(a);
+  if (m.max_alder_kategori && m.max_alder_kategori[a.kategori]) return Number(m.max_alder_kategori[a.kategori]);
+  return m.max_alder && m.max_alder[g] ? Number(m.max_alder[g]) : null;
+}
+function marknadsVarningar(a) {
+  const m = marknad(), t = `${a.titel} ${a.kategori}`.toLowerCase(), ut = [];
+  (m.regler || []).forEach(r => {
+    if (r.kategorier && !r.kategorier.includes(a.kategori)) return;
+    if (r.utom_flagga && harFlagga(a, r.utom_flagga)) return;
+    if (r.fran_ar && a.ar && a.ar < r.fran_ar) return;
+    if (r.aldre_an && !(a.ar && a.ar < AR - r.aldre_an)) return;
+    if (r.monster && !new RegExp(r.monster, "i").test(t)) return;
+    ut.push({ niva: r.niva, text: r.text });
+  });
+  const grans = maxAlder(a), g = grupp(a);
+  if (grans && a.ar) {
+    if (a.ar < AR - grans) ut.push({ niva: "rod", text: `Äldre än ${grans} år (${AR - a.ar} år)` });
+    else if (a.ar <= AR - grans + 2) ut.push({ niva: "gul", text: `Nära ${grans}-årsgränsen (${AR - a.ar} år)` });
+  }
+  const varna = m.varna_alder && m.varna_alder[g];
+  if (varna && a.ar && a.ar < AR - varna && !ut.some(v => /år/.test(v.text))) ut.push({ niva: "gul", text: `Över ${varna} år – särskilda villkor kan gälla` });
+  if (m.varmt && harFlagga(a, "vinter")) ut.push({ niva: "gul", text: "Vinterutrustning har litet värde i varmt klimat" });
+  return ut.map(v => ({ ...v, marknad: m.namn }));
+}
+
+/* ---------- Dubbletter och prishistorik ---------- */
+function modellnyckel(a) {
+  const ord = (a.titel || "").toLowerCase().replace(/[^a-z0-9åäö\- ]/g, " ").split(/\s+/);
+  const modell = ord.find(o => /\d/.test(o) && !/^(19|20)\d\d$/.test(o)) || "";
+  return a.marke && modell ? `${a.marke.toLowerCase()}|${modell}` : null;
+}
+function dubblettnyckel(a) {
+  const m = modellnyckel(a);
+  return m && (a.ar || a.timmar) ? `${m}|${a.ar || ""}|${a.timmar ? Math.round(a.timmar / 100) : ""}` : null;
+}
+let historik = {};
+function byggHistorik() {
+  historik = {};
+  annonser.filter(a => a.status === "avslutad" && (a.slutpris || a.pris_sek_exkl)).forEach(a => {
+    const k = modellnyckel(a); if (!k) return;
+    (historik[k] = historik[k] || []).push(a.slutpris || a.pris_sek_exkl);
+  });
+}
+
+/* ---------- Övrigt ---------- */
+function tidKvar(a) {
+  if (!a.sluttid) return null;
+  const ms = new Date(a.sluttid) - new Date();
+  if (ms <= 0) return { text: "Avslutad", ms };
+  const d = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5), m = Math.floor(ms%36e5/6e4);
+  return { text: d ? `${d} d ${h} h` : `${h} h ${m} min`, ms };
+}
+
+function filtrera() {
+  const q = $("sok").value.trim().toLowerCase(), egen = Number($("egenAlder").value) || null;
+  const maxTim = Number($("maxTimmar").value) || null, inom = Number($("slutarInom").value) || null, nu = Date.now();
+  let lista = annonser.filter(a => {
+    if (!$("fAvslutade").checked && a.status === "avslutad") return false;
+    if ($("fFavoriter").checked && !a.fav) return false;
+    if (!$("fUtanPris").checked && a.pris_sek_exkl == null) return false;
+    if ($("f15").checked) { const g = maxAlder(a) ?? (grupp(a) === "ovrigt" ? null : egen);
+      if (a.ar == null) { if (!$("fOkantAr").checked) return false; } else if (g && a.ar < AR - g) return false; }
+    const tak = $("f150").checked ? 150000 : ($("f300").checked ? 300000 : null);
+    if (tak && a.pris_sek_exkl != null && a.pris_sek_exkl > tak) return false;
+    if ($("fBaraMarke").checked && !MARKERADE().includes((a.marke||"").toLowerCase())) return false;
+    if ($("fExport").checked && a.export_ok === 0) return false;
+    if ($("fForbud").checked && marknadsVarningar(a).some(v => v.niva === "rod")) return false;
+    if ($("fAC").checked && !harFlagga(a, "ac")) return false;
+    if ($("fVinter").checked && harFlagga(a, "vinter")) return false;
+    if ($("fContainer").checked && !iContainer(a)) return false;
+    if (maxTim && (a.timmar == null || a.timmar > maxTim)) return false;
+    if (inom) { if (!a.sluttid) return false; const ms = new Date(a.sluttid) - nu; if (ms <= 0 || ms > inom * 36e5) return false; }
+    if ($("fRes").checked && !["inget", "uppnatt"].includes(a.res_status) && a.saljtyp !== "Fast pris") return false;
+    if ($("fKonkurs").checked && a.saljtyp !== "Konkurs") return false;
+    if ($("fRedskap").checked && !harFlagga(a, "redskap")) return false;
+    if ($("fGlobala").checked && !GLOBALA.includes((a.marke || "").toLowerCase())) return false;
+    if ($("fCE").checked && !harFlagga(a, "ce")) return false;
+    if ($("fService").checked && !harFlagga(a, "servicebok")) return false;
+    if ($("fKassa").checked) { const t = totalkostnad(a); if (t && t.kassabehov > Number(inst.kassa_kr || 0)) return false; }
+    if ($("fBaraVinst").checked && !saljPris(a)) return false;
+    if (valda.kategori.size && !valda.kategori.has(a.kategori)) return false;
+    if (valda.saljtyp.size && !valda.saljtyp.has(a.saljtyp)) return false;
+    if (valda.kalla.size && !valda.kalla.has(a.sajt_namn)) return false;
+    if (q && !`${a.titel} ${a.marke} ${a.ort} ${a.sajt_namn} ${a.kategori}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  // Dubbletter: samma maskin på flera sajter – visa den billigaste och länka till de andra
+  const grupper = {};
+  annonser.forEach(a => { a._andra = []; const k = a.status !== "avslutad" && dubblettnyckel(a); if (k) (grupper[k] = grupper[k] || []).push(a); });
+  Object.values(grupper).forEach(g => { if (g.length > 1) g.forEach(a => a._andra = g.filter(b => b !== a && b.sajt !== a.sajt)); });
+  if ($("fDubbletter").checked) {
+    lista = lista.filter(a => !a._andra.length || a._andra.every(b => (a.pris_sek_exkl ?? 1e12) < (b.pris_sek_exkl ?? 1e12) ||
+      ((a.pris_sek_exkl ?? 1e12) === (b.pris_sek_exkl ?? 1e12) && a.id < b.id)));
+  }
+  return lista;
+}
+
+function sortera(lista) {
+  const s = $("sortering").value, inf = Number.POSITIVE_INFINITY;
+  const nyckel = {
+    nyast: a => -new Date(a.forst_sedd), tidkvar: a => { const t = tidKvar(a); return t && t.ms > 0 ? t.ms : inf; },
+    prisUpp: a => a.pris_sek_exkl ?? inf, prisNer: a => -(a.pris_sek_exkl ?? -inf), totalUpp: a => totalkostnad(a)?.summa ?? inf,
+    vinstNer: a => -(lonsamhet(a)?.vinst ?? -inf), marginalNer: a => -(lonsamhet(a)?.marginal ?? -inf),
+    arNer: a => -(a.ar ?? -inf), timUpp: a => a.timmar ?? inf, kmUpp: a => a.km_varberg ?? inf }[s];
+  return lista.sort((x, y) => nyckel(x) - nyckel(y));
+}
+
+function bygg(behallare, nyckel, varden) {
+  const antal = {}; annonser.forEach(a => { const v = a[nyckel === "kalla" ? "sajt_namn" : nyckel]; if (v) antal[v] = (antal[v]||0)+1; });
+  const pop = nyckel === "kategori" ? (marknad().populara || []) : [];
+  let lista = (varden || Object.keys(antal).sort()).filter(v => antal[v] || pop.includes(v));
+  if (pop.length) lista = [...pop.filter(v => lista.includes(v)), ...lista.filter(v => !pop.includes(v))];
+  $(behallare).innerHTML = lista.length ? lista.map(v => `<label class="val ${pop.includes(v) ? "populär" : ""}"
+    title="${pop.includes(v) ? "Populärt i " + esc(marknad().namn) + ": " + esc(marknad().populara_info || "") : ""}"><input type="checkbox" data-grupp="${nyckel}" value="${esc(v)}"
+    ${valda[nyckel].has(v) ? "checked" : ""}> ${esc(v)} <small>${antal[v] || 0}</small></label>`).join("") : '<span class="hjalp">Inga annonser än</span>';
+  $(behallare).querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? valda[nyckel].add(i.value) : valda[nyckel].delete(i.value); rita(); });
+}
+
+function kort(a) {
+  const markerad = $("fMarke").checked && MARKERADE().includes((a.marke||"").toLowerCase());
+  const t = tidKvar(a), tot = totalkostnad(a), lon = lonsamhet(a), sa = marknadsVarningar(a);
+  const FLAGGTEXT = { ac: "AC", redskap: "Med redskap", ce: "CE", servicebok: "Servicehistorik", regbevis: "Reg.bevis" };
+  const fl = (a.flaggor || []).filter(f => FLAGGTEXT[f]).map(f => FLAGGTEXT[f]);
+  const resText = { inget: "Inget res.pris", uppnatt: "Res.pris uppnått", ej_uppnatt: "Res.pris ej uppnått" }[a.res_status];
+  const arText = a.ar == null ? "Okänt" : a.ar_kalla === "ai"
+    ? `<span class="ai" title="Uppskattat av Claude: ${esc(a.ar_ai_lag)}–${esc(a.ar_ai_hog)}. ${esc(a.ar_ai_motiv)}">~${a.ar} (AI)</span>` : a.ar;
+  const totTitel = tot ? Object.entries(tot.delar).map(([k,v]) => `${k}: ${kr(v)}`).join("\n") + (tot.transportOkand ? "\n(Ort okänd – minsta transportkostnad används)" : "")
+    + (tot.avgiftOkand ? "\nKöparavgiften är okänd för den här sajten – lägg till din uppskattning under Inställningar." : "") : "";
+  const typKlass = a.saljtyp === "Konkurs" ? "konkurs" : a.saljtyp === "Fast pris" ? "fast" : "";
+  const hist = historik[modellnyckel(a)] || [];
+  const kassa = Number(inst.kassa_kr || 0);
+  return `<article class="kort ${markerad ? "markerad" : ""} ${a.status === "avslutad" ? "avslutad" : ""}">
+    <div class="bild" onclick="visaDetalj('${a.id}')" style="${a.bild ? `background-image:url('${esc(a.bild)}')` : ""}">
+      ${a.bild ? "" : '<span class="ingen">Ingen bild</span>'}
+      <span class="etiketter"><span class="etikett ${typKlass}">${esc(a.saljtyp)}</span><span class="etikett ${(marknad().populara || []).includes(a.kategori) ? "pop" : ""}" title="${(marknad().populara || []).includes(a.kategori) ? "Populär kategori i " + esc(marknad().namn) : ""}">${(marknad().populara || []).includes(a.kategori) ? "★ " : ""}${esc(a.kategori)}</span>
+      ${markerad ? `<span class="etikett marke">${esc(a.marke)}</span>` : ""}</span></div>
+    <button class="stjarna" title="${a.fav ? "Ta bort bevakning" : "Bevaka (och få påminnelse innan auktionen slutar)"}" onclick="favorit('${a.id}', ${!a.fav})">${a.fav ? "★" : "☆"}</button>
+    <div class="innehall">
+      <div class="kalla">${esc(a.sajt_namn)}</div>
+      <h2><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.titel)}</a></h2>
+      <div class="fakta">
+        <div><span>Årsmodell:</span> ${arText}</div>
+        <div><span>Timmar:</span> ${a.timmar != null ? a.timmar.toLocaleString("sv-SE") + " h" : "–"}</div>
+        <div><span>Tid kvar:</span> <span class="tidkvar ${t && t.ms > 0 && t.ms < 864e5 ? "snart" : ""}">${t ? t.text : "–"}</span></div>
+        <div><span>Ort:</span> ${esc(a.ort || "–")}${a.km_varberg != null ? ` (${a.km_varberg} km)` : ""}</div>
+        ${a.vikt_kg ? `<div><span>Vikt:</span> ${(a.vikt_kg/1000).toLocaleString("sv-SE", {maximumFractionDigits: 1})} ton</div>` : ""}
+        ${a.export_ok === 0 ? '<div class="varning" style="grid-column:1/3">Säljaren anger: ej för export</div>' : ""}
+      </div>
+      ${fl.length || resText || iContainer(a) ? `<div class="info">${[resText, iContainer(a) ? "Ryms i container" : "", ...fl].filter(Boolean).map(esc).join(" · ")}</div>` : ""}
+      ${sa.map(v => `<div class="sa ${v.niva}" title="Gäller import till ${esc(v.marknad)}. Kan vara tillåtet för andra marknader.">
+        <b>${esc(v.marknad)}:</b> ${esc(v.text)}</div>`).join("")}
+      ${hist.length ? `<div class="info">Liknande sålda: ${hist.length} st, snitt ${kr(hist.reduce((s,v)=>s+v,0)/hist.length)}</div>` : ""}
+      ${a._andra && a._andra.length ? `<div class="info">Finns även på: ${a._andra.map(b => `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.sajt_namn)} (${kr(b.pris_sek_exkl)})</a>`).join(", ")}</div>` : ""}
+      ${a.fav ? `<input class="anteckning" type="text" placeholder="Anteckning …" value="${esc(a.anteckning || "")}" onchange="favorit('${a.id}', true, this.value)">` : ""}
+      <div class="kalkyl">
+        <div class="rad"><span>Säljpris (${esc(marknad().namn)})</span><input type="number" step="1000" placeholder="${lon && lon.kalla !== "ditt pris" ? Math.round(lon.saljpris) : "kr"}"
+          value="${a.salj_pris || ""}" onchange="sattSaljPris('${a.id}', this.value)"></div>
+        ${lon && lon.vinst != null ? `<div class="rad"><span>Vinst (${esc(lon.kalla)})</span><span class="${lon.vinst >= 0 ? "plus" : "minus"}">${kr(lon.vinst)} · ${lon.marginal.toFixed(0)} %</span></div>` : ""}
+        ${lon ? `<div class="rad"><span title="Högsta bud för ${inst.mal_marginal_procent} % marginal">Maxbud (${inst.mal_marginal_procent} % marginal)</span><b>${lon.maxbud > 0 ? kr(lon.maxbud) : "Ej lönsam"}</b></div>` : ""}
+        ${tot ? `<div class="rad" title="Inklusive ${kr(tot.momsUt)} moms som kommer tillbaka via momsdeklarationen"><span>Binder i kassan</span>
+          <span class="${tot.kassabehov > kassa ? "minus" : ""}">${kr(tot.kassabehov)}${tot.kassabehov > kassa ? " – räcker inte" : ""}</span></div>` : ""}
+      </div>
+      <div class="pris">
+        <div><div class="belopp">${kr(a.pris_sek_exkl)}</div><div class="hjalp">${a.pris_sek_exkl != null ? "exkl. moms" : "pris saknas"}${a.valuta === "EUR" ? " · från EUR" : ""}</div></div>
+        <div class="total" title="${esc(totTitel)}">${tot ? `Totalt till ${esc(marknad().frakt?.hamn || "")}${tot.avgiftOkand ? " *" : ""}<br><b>${kr(tot.summa)}</b>` : ""}</div>
+      </div>
+      <div class="knapprad"><button class="liten" onclick="visaDetalj('${a.id}')">Bilder och detaljer</button>
+        <button class="liten ${iCont(a.id) ? "icont" : ""}" onclick="vaxlaContainer('${a.id}')">${iCont(a.id) ? "✓ I containern" : "Lägg i container"}</button>
+        ${(() => { if (iCont(a.id)) return ""; const e = contEffekt(a); return e ? `<div class="contbyte ${e.flera ? "flera" : ""}" title="${esc(e.varfor)}">
+          ⚠ ${esc(e.text)} (${e.pristext}) – ${esc(e.varfor)}${e.kraverByte ? ". Du får frågan innan något byts." : ""}</div>` : ""; })()}
+        <button class="liten" onclick="kopt('${a.id}')">Markera som köpt</button></div>
+    </div></article>`;
+}
+
+function rita() {
+  lagra();
+  contBricka();
+  byggHistorik();
+  const lista = sortera(filtrera());
+  window._synliga = lista;
+  $("antal").textContent = `${lista.length} av ${annonser.filter(a => a.status !== "avslutad").length} maskiner`;
+  const favs = annonser.filter(a => a.fav && a.status !== "avslutad").map(totalkostnad).filter(Boolean);
+  $("kassarad").textContent = `Kassa ${kr(inst.kassa_kr)}` + (favs.length ? ` · stjärnmärkta binder ${kr(favs.reduce((s,t)=>s+t.kassabehov,0))}` : "");
+  $("lista").innerHTML = lista.length ? lista.map(kort).join("")
+    : `<div class="tom" style="grid-column:1/-1">${annonser.length ? "Inga maskiner matchar filtren." : "Inga annonser hämtade än. Klicka på <b>Hämta nya annonser</b> uppe till höger."}</div>`;
+}
+
+async function ladda() {
+  const [aRes, iRes, bRes] = await Promise.all([fetch("/api/annonser"), fetch("/api/installningar"), fetch("/api/bevakningar")]);
+  annonser = await aRes.json(); const i = await iRes.json(); inst = i.installningar; sajter = i.sajter; bevakningar = await bRes.json();
+  visaMarknad();
+  bygg("kategorier", "kategori", KATEGORIORDNING); bygg("saljtyper", "saljtyp"); bygg("kallor", "kalla");
+  rita(); bevakningsBricka();
+}
+
+async function favorit(id, pa, anteckning) {
+  await post("/api/favorit", { id, pa, anteckning });
+  const a = annonser.find(x => x.id === id); if (a) { a.fav = pa; if (anteckning !== undefined) a.anteckning = anteckning; }
+  if (anteckning === undefined) rita();
+}
+async function sattSaljPris(id, v) {
+  await post("/api/kalkyl", { id, salj_pris: Number(v) || null });
+  const a = annonser.find(x => x.id === id); if (a) a.salj_pris = Number(v) || null; rita();
+}
+
+function visaMarknad() {
+  const m = marknad();
+  $("marknad").innerHTML = (inst.marknader || []).map(x => `<option value="${x.id}" ${x.id === m.id ? "selected" : ""}>${esc(x.namn)}</option>`).join("");
+  $("marknadNamn").textContent = m.namn;
+  $("marknadInfo").textContent = m.info || "";
+  $("acTips").textContent = m.varmt ? "varmt klimat" : "";
+  $("popInfo").textContent = (m.populara || []).length ? `★ Populärt i ${m.namn}: ${m.populara_info || ""}` : "";
+  if (!$("egenAlder").value) $("egenAlder").value = inst.egen_max_alder || 15;
+}
+$("marknad").addEventListener("change", async () => {
+  inst.vald_marknad = $("marknad").value;
+  await post("/api/installningar", { installningar: { vald_marknad: inst.vald_marknad } });
+  visaMarknad(); bygg("kategorier", "kategori", KATEGORIORDNING); rita();
+});
+
+function valjPopulara() {
+  valda.kategori.clear(); (marknad().populara || []).forEach(k => valda.kategori.add(k));
+  bygg("kategorier", "kategori", KATEGORIORDNING); rita();
+}
+
+/* ---------- Fyll en container ---------- */
+// Typiska innermått (m) och maxlast (kg). "dorr" = dörrhöjd; null = lastas ovanifrån/från sidan (ingen höjdgräns i containern).
+const CTYPER = [
+  { id: "20gp", namn: "Container 20 fot", L: 5.90, B: 2.35, H: 2.39, dorrH: 2.28, dorrB: 2.34, kg: 28000, falt: "container20_kr", faktor: 0.7, inputId: "m20" },
+  { id: "40gp", namn: "Container 40 fot", L: 12.03, B: 2.35, H: 2.39, dorrH: 2.28, dorrB: 2.34, kg: 26700, falt: "container_kr", faktor: 1 },
+  { id: "40hc", namn: "Container 40 fot high cube", L: 12.03, B: 2.35, H: 2.69, dorrH: 2.58, dorrB: 2.34, kg: 26500, falt: "container40hc_kr", faktor: 1.08, inputId: "m40hc" },
+  { id: "40ot", namn: "Open top 40 fot", L: 12.03, B: 2.35, H: 3.20, dorrH: null, dorrB: 2.35, kg: 26600, falt: "opentop_kr", faktor: 1.4, inputId: "mOT",
+    info: "Lastas ovanifrån – för maskiner som är för höga för dörren" },
+  { id: "20fr", namn: "Flat rack 20 fot", L: 5.94, B: 3.40, H: 4.00, dorrH: null, dorrB: null, kg: 30000, falt: "flatrack20_kr", faktor: 1.1, inputId: "mFR20",
+    info: "Öppen ram – för breda och höga maskiner (överbredd kostar extra)" },
+  { id: "40fr", namn: "Flat rack 40 fot", L: 12.08, B: 3.40, H: 4.00, dorrH: null, dorrB: null, kg: 39000, falt: "flatrack40_kr", faktor: 1.6, inputId: "mFR40",
+    info: "Öppen ram – för breda, höga och tunga maskiner" },
+];
+const ctypPris = (t) => { const f = marknad().frakt || {}; return Number(f[t.falt]) || Number(f.container_kr || 0) * t.faktor; };
+function lasCont() { try { return JSON.parse(localStorage.getItem("scandoraContainer") || "null") || { ids: [], matt: {}, typ: "auto" }; } catch (e) { return { ids: [], matt: {}, typ: "auto" }; } }
+function sparaCont(c) { try { localStorage.setItem("scandoraContainer", JSON.stringify(c)); } catch (e) {} contBricka(); }
+const iCont = (id) => lasCont().ids.includes(id);
+const KORTNAMN = { "20gp": "20 fot", "40gp": "40 fot", "40hc": "40 HC", "40ot": "Open top 40", "20fr": "Flat rack 20", "40fr": "Flat rack 40" };
+function contBricka() {
+  const el = $("contBricka"), n = lasCont().ids.length;
+  if (!el) return;
+  if (!n) { el.innerHTML = ""; return; }
+  if (!annonser.length) { el.innerHTML = `<span class="bricka" style="background:var(--gron)">${n}</span>`; return; }
+  const f = contFore(), p = f.plan;
+  if (!p.delar.length) { el.innerHTML = `<span class="contknapp">${n} st · mått saknas</span>`; return; }
+  const sista = p.delar[p.delar.length - 1], t = sista.t;
+  const pr = Math.round(Math.max(sista.p.langd / t.L, sista.p.kg / t.kg) * 100);
+  const namn = p.delar.length > 1 ? `${p.delar.length} containrar (${p.delar.map(d => KORTNAMN[d.t.id]).join(" + ")})` : KORTNAMN[t.id];
+  el.innerHTML = `<span class="contknapp ${pr >= 100 ? "full" : pr >= 85 ? "nara" : ""}" title="${n} maskiner · golvlängd och vikt i ${esc(t.namn)}">
+    ${esc(namn)} · ${kr(p.pris)} · ${pr} % fylld</span>`;
+}
+
+/* Containerplan: billigaste lastbärare som rymmer allt, annars flera containrar */
+// Packar så få lastbärare av typen t som möjligt (största maskinerna först, varje maskin i första container där den får plats)
+function packaFlera(lista, t) {
+  const bins = [];
+  for (const o of [...lista].sort((x, y) => y.m.L * y.m.B - x.m.L * x.m.B || (y.m.kg || 0) - (x.m.kg || 0))) {
+    if (!rymsI(o.m, t)) continue;
+    const b = bins.find(b => !packa([...b.lista, o], t).utanfor.length);
+    if (b) { b.lista.push(o); b.p = packa(b.lista, t); } else bins.push({ lista: [o], p: packa([o], t), t });
+  }
+  return bins;
+}
+// Bästa uppdelning på en eller flera containrar: prövar varje lastbärare som huvudtyp, lägger det som inte får plats
+// i andra typer, och byter sedan varje container till den billigaste typ som rymmer just dess maskiner.
+function contPlan(lista, lastTyp) {
+  if (!lista.length) return { delar: [], pris: 0, utanfor: [] };
+  let bast = null;
+  for (const t of lastTyp ? CTYPER.filter(x => x.id === lastTyp) : CTYPER) {
+    const bins = packaFlera(lista, t);
+    let rest = lista.filter(o => !bins.some(b => b.lista.includes(o)));
+    for (let n = 0; rest.length && n < 6; n++) {
+      const kand = CTYPER.map(t2 => ({ t2, bins: packaFlera(rest, t2) })).filter(k => k.bins.length);
+      if (!kand.length) break;
+      const antal = (k) => k.bins.reduce((s, b) => s + b.lista.length, 0);
+      kand.sort((x, y) => antal(y) - antal(x) || x.bins.length * ctypPris(x.t2) - y.bins.length * ctypPris(y.t2));
+      bins.push(...kand[0].bins); rest = rest.filter(o => !kand[0].bins.some(b => b.lista.includes(o)));
+    }
+    for (const b of bins) {
+      if (lastTyp && b.t.id === lastTyp) continue;
+      const billig = CTYPER.map(t2 => ({ t2, p: packa(b.lista, t2) })).filter(x => !x.p.utanfor.length).sort((x, y) => ctypPris(x.t2) - ctypPris(y.t2))[0];
+      if (billig) { b.t = billig.t2; b.p = billig.p; }
+    }
+    const delar = bins.map(b => ({ t: b.t, p: b.p, pris: ctypPris(b.t), lista: b.lista })).sort((x, y) => y.pris - x.pris || y.p.langd - x.p.langd);
+    const k = { delar, pris: delar.reduce((s, d) => s + d.pris, 0), utanfor: rest };
+    if (!bast || k.utanfor.length < bast.utanfor.length || (k.utanfor.length === bast.utanfor.length &&
+        (k.pris < bast.pris || (k.pris === bast.pris && k.delar.length < bast.delar.length)))) bast = k;
+  }
+  return bast;
+}
+const planNamn = (p) => p.delar.map(d => d.t.namn).join(" + ");
+function varforByte(o, t, lista) {
+  const m = o.m, hMax = t.dorrH ?? t.H;
+  if (m.H > hMax) return `för hög (${m.H} m) för ${t.dorrH ? "dörren" : "lastbäraren"} i ${t.namn}`;
+  if (Math.min(m.L, m.B) > t.B) return `för bred (${Math.min(m.L, m.B)} m) för ${t.namn}`;
+  if (Math.max(m.L, m.B) > t.L && Math.min(m.L, m.B) > t.B) return `för lång för ${t.namn}`;
+  if (m.kg && lista.reduce((s, x) => s + (x.m.kg || 0), 0) + m.kg > t.kg) return `vikten överstiger ${Math.round(t.kg / 1000)} ton i ${t.namn}`;
+  return `golvplatsen i ${t.namn} räcker inte`;
+}
+// Vad händer med containern om maskinen läggs till? Används på maskinkorten.
+let _contCache = null;
+function contFore() {
+  const c = lasCont(), nyckel = JSON.stringify([c.ids, c.typ, c.matt, marknad().id, c.ids.map(id => !!annonser.find(a => a.id === id)?.uppskattat)]);
+  if (_contCache?.nyckel !== nyckel) {
+    const lista = c.ids.map(id => annonser.find(a => a.id === id)).filter(Boolean).map(a => ({ a, m: matt(a) })).filter(o => o.m.L && o.m.B && o.m.H);
+    _contCache = { nyckel, lista, last: c.typ !== "auto" ? c.typ : null, plan: contPlan(lista, c.typ !== "auto" ? c.typ : null) };
+  }
+  return _contCache;
+}
+function contEffekt(a) {
+  const f = contFore(), o = { a, m: matt(a) };
+  if (!f.lista.length || !(o.m.L && o.m.B && o.m.H) || !f.plan.delar.length) return null;
+  const nu = f.plan;
+  if (!CTYPER.some(t => rymsI(o.m, t))) return { flera: true, last: null, text: "Ryms inte i någon container", pristext: "skickas med ro-ro eller break bulk",
+    varfor: `${o.m.L} × ${o.m.B} × ${o.m.H} m${o.m.kg ? ", " + Math.round(o.m.kg) + " kg" : ""}`, efter: null };
+  const efter = contPlan([...f.lista, o], f.last);
+  if (planNamn(efter) === planNamn(nu)) return null;  // Får plats i det som redan finns
+  const diff = efter.pris - nu.pris, tecken = diff >= 0 ? "+" : "−", flera = efter.delar.length > nu.delar.length;
+  const sista = nu.delar[nu.delar.length - 1];
+  const nyaTyper = efter.delar.filter(d => !nu.delar.some(x => x.t.id === d.t.id)).map(d => d.t);
+  return { efter, diff, flera, last: f.last, kraverByte: !!f.last && nyaTyper.some(t => t.id !== f.last),
+    text: flera ? `Ny container läggs till automatiskt: ${planNamn(efter)}` : `Packas om till ${planNamn(efter)}`,
+    pristext: `${tecken}${kr(Math.abs(diff))}`, varfor: varforByte(o, sista.t, sista.lista) };
+}
+function vaxlaContainer(id) {
+  const c = lasCont(), laggTill = !c.ids.includes(id), a0 = annonser.find(x => x.id === id);
+  if (laggTill && a0 && c.typ !== "auto") {
+    const e = contEffekt(a0);
+    if (e && e.efter && e.kraverByte) {
+      if (e.kraverByte) {
+        const valdNamn = CTYPER.find(t => t.id === c.typ)?.namn || c.typ;
+        if (!confirm(`${a0.titel} får inte plats i din valda ${valdNamn} (${e.varfor}).\n\n` +
+            `Använda ${planNamn(e.efter)} så att allt får plats? Frakten blir ${e.pristext}.\n\nOK = lägg till · Avbryt = lägg inte till`)) return;
+      }
+    }
+  }
+  c.ids = laggTill ? [...c.ids, id] : c.ids.filter(x => x !== id); sparaCont(c); rita();
+  const a = annonser.find(x => x.id === id);
+  if (laggTill && a && saknarMatt(a) && !a.uppskattat) uppskattaMatt(id);
+  if (dlgCont.open) visaContainer();
+}
+function tomContainer() { if (!confirm("Ta bort alla maskiner från containern?")) return; sparaCont({ ids: [], matt: {}, typ: "auto" }); visaContainer(); rita(); }
+// Mått i första hand från egen inmatning, sedan annonsen, sist uppskattning (webbsökning eller schablon)
+function matt(a) {
+  const e = lasCont().matt[a.id] || {}, u = a.uppskattat || {}, ut = { kalla: {} };
+  for (const [f, fa, fu] of [["L", "langd_m", "langd"], ["B", "bredd_m", "bredd"], ["H", "hojd_m", "hojd"], ["kg", "vikt_kg", "vikt"]]) {
+    const v = [[e[f], "egen"], [a[fa], "annons"], [u[fu], "uppskattat"]].find(([x]) => x != null && x !== "" && Number(x));
+    ut[f] = v ? Number(v[0]) : null; ut.kalla[f] = v ? v[1] : null;
+  }
+  ut.kalla.uppskattat = Object.values(ut.kalla).includes("uppskattat");
+  return ut;
+}
+const uppskEtikett = (m) => { const f = ["L", "B", "H"].some(k => m.kalla[k] === "uppskattat"), v = m.kalla.kg === "uppskattat";
+  return f && v ? "Uppskattade mått och vikt" : f ? "Uppskattade mått" : "Uppskattad vikt"; };
+const saknarMatt = (a) => { const m = matt(a); return !(m.L && m.B && m.H && m.kg); };
+const kallLank = (u) => !u ? "" : `<span class="hjalp">${u.metod === "webb" ? "Källa: " : ""}${u.url ? `<a href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.kalla || u.url)}</a>` : esc(u.kalla || "")}</span>`;
+const sokerMatt = new Set();
+async function uppskattaMatt(id, tvinga = false) {
+  if (sokerMatt.has(id)) return;
+  sokerMatt.add(id); if (dlgCont.open) visaContainer();
+  try {
+    const r = await (await fetch("/api/uppskatta", { method: "POST", body: JSON.stringify({ id, tvinga }) })).json();
+    const a = annonser.find(x => x.id === id);
+    if (a && r) a.uppskattat = { langd: r.langd_m, bredd: r.bredd_m, hojd: r.hojd_m, vikt: r.vikt_kg, metod: r.metod, kalla: r.kalla, url: r.url, motiv: r.motiv };
+  } catch (e) { visaToast("Kunde inte uppskatta måtten: " + e.message); }
+  sokerMatt.delete(id);
+  if (dlgCont.open) visaContainer();
+  rita();
+}
+function andraMatt(id, f, v) { const c = lasCont(); c.matt[id] = { ...(c.matt[id] || {}), [f]: v === "" ? null : Number(String(v).replace(",", ".")) }; sparaCont(c); visaContainer(); }
+// Ryms en enskild maskin i lastbäraren (med vridning 90°)?
+function rymsI(m, t) {
+  if (!m.L || !m.B || !m.H) return false;
+  const hMax = t.dorrH ?? t.H;
+  const orient = [[m.L, m.B], [m.B, m.L]].some(([l, b]) => l <= t.L && b <= (t.dorrB ?? t.B) && b <= t.B);
+  return orient && m.H <= hMax && (!m.kg || m.kg <= t.kg);
+}
+// Golvpackning i rader: rader tvärs över bredden, maskiner står bredvid varandra om bredden räcker.
+function packa(lista, t) {
+  const rader = [], utanfor = []; let kg = 0;
+  const sorterad = [...lista].sort((x, y) => Math.max(y.m.L, y.m.B) - Math.max(x.m.L, x.m.B));
+  for (const o of sorterad) {
+    if (!rymsI(o.m, t) || kg + (o.m.kg || 0) > t.kg) { utanfor.push(o); continue; }
+    // Längsgående om möjligt (längsta sidan längs containern)
+    let l = Math.max(o.m.L, o.m.B), b = Math.min(o.m.L, o.m.B);
+    if (b > t.B) { [l, b] = [b, l]; }
+    // 1) Efter en annan maskin i ett befintligt fält, 2) i ett nytt fält bredvid, 3) i en ny rad
+    let plats = null;
+    for (const r of rader) {
+      const f = r.falt.find(f => b <= f.bredd && f.anvL + l <= r.langd);
+      if (f) { plats = { r, f }; break; }
+      if (r.bredd + b <= t.B && l <= r.langd) { const nf = { y: r.bredd, bredd: b, anvL: 0 }; r.falt.push(nf); r.bredd += b; plats = { r, f: nf }; break; }
+    }
+    if (!plats) {
+      const anvand = rader.reduce((s, r) => s + r.langd, 0);
+      if (anvand + l > t.L) { utanfor.push(o); continue; }
+      const r = { x: anvand, langd: l, bredd: b, falt: [{ y: 0, bredd: b, anvL: 0 }], delar: [] }; rader.push(r); plats = { r, f: r.falt[0] };
+    }
+    plats.r.delar.push({ ...o, l, b, y: plats.f.y, dx: plats.f.anvL }); plats.f.anvL += l; kg += o.m.kg || 0;
+  }
+  const langd = rader.reduce((s, r) => s + r.langd, 0);
+  const yta = rader.reduce((s, r) => s + r.delar.reduce((x, d) => x + d.l * d.b, 0), 0);
+  const volym = rader.reduce((s, r) => s + r.delar.reduce((x, d) => x + d.l * d.b * d.m.H, 0), 0);
+  return { rader, utanfor, langd, yta, volym, kg, typ: t };
+}
+function basta(m) {
+  if (!m.L || !m.B || !m.H) return { text: "Mått saknas", typ: null };
+  const t = CTYPER.filter(t => rymsI(m, t)).sort((x, y) => ctypPris(x) - ctypPris(y))[0];
+  if (t) return { text: t.namn, typ: t };
+  return { text: "Ro-ro eller break bulk (för stor för container)", typ: null };
+}
+function visaContainer() {
+  const c = lasCont(), m = marknad(), hamn = m.frakt?.hamn || m.namn;
+  $("contHamn").textContent = hamn;
+  $("contFraktInfo").innerHTML = m.frakt?.frakt_info ? esc(m.frakt.frakt_info) : "";
+  const valda = c.ids.map(id => annonser.find(a => a.id === id)).filter(Boolean).map(a => ({ a, m: matt(a) }));
+  valda.filter(o => saknarMatt(o.a) && !o.a.uppskattat && !sokerMatt.has(o.a.id)).forEach(o => uppskattaMatt(o.a.id));
+  const kandMatt = valda.filter(o => o.m.L && o.m.B && o.m.H), utanMatt = valda.filter(o => !kandMatt.includes(o));
+  const last = c.typ !== "auto" ? c.typ : null;
+  const plan = contPlan(kandMatt, last), auto = last ? contPlan(kandMatt, null) : plan;
+  // Huvudtyp: visa vad varje val skulle ge
+  const alt = CTYPER.map(t => ({ t, p: contPlan(kandMatt, t.id) }));
+  $("contTyper").innerHTML = `<label class="${c.typ === "auto" ? "bast" : ""}"><input type="radio" name="ctyp" value="auto" ${c.typ === "auto" ? "checked" : ""}>
+      <b>Automatiskt</b>${kandMatt.length ? `${auto.delar.length} st · ${kr(auto.pris)}` : "Välj maskiner med kända mått"}</label>` +
+    alt.map(r => `<label class="${c.typ === r.t.id ? "bast" : ""}" title="${esc(r.t.info || "")}">
+      <input type="radio" name="ctyp" value="${r.t.id}" ${c.typ === r.t.id ? "checked" : ""}><b>${esc(r.t.namn)}</b>
+      ${kandMatt.length ? `${r.p.delar.length} st · ${kr(r.p.pris)}` : kr(ctypPris(r.t))}</label>`).join("");
+  document.querySelectorAll('input[name="ctyp"]').forEach(i => i.onchange = () => { const cc = lasCont(); cc.typ = i.value; sparaCont(cc); visaContainer(); });
+  // Fraktandel per maskin: containerns pris fördelat efter golvyta
+  const andel = {}, iCont_ = [];
+  plan.delar.forEach(d => { const delar = d.p.rader.flatMap(r => r.delar), yta = delar.reduce((s, x) => s + x.l * x.b, 0);
+    delar.forEach(x => { andel[x.a.id] = d.pris * x.l * x.b / (yta || 1); iCont_.push(x); }); });
+  const separat = iCont_.reduce((s, d) => s + sjofrakt(d.a).kr, 0);
+  $("contSumma").innerHTML = kandMatt.length ? `<div>Containrar<b>${plan.delar.length} st · ${esc(plan.delar.map(d => KORTNAMN[d.t.id]).join(" + "))}</b></div>
+    <div>Maskiner i containrar<b>${iCont_.length} av ${valda.length}</b></div><div>Total containerfrakt<b>${kr(plan.pris)}</b></div>
+    <div>Samma maskiner skickade var för sig<b>${kr(separat)}</b></div>${iCont_.length > 1 ? `<div>Besparing<b class="${separat - plan.pris >= 0 ? "plus" : "minus"}">${kr(separat - plan.pris)}</b></div>` : ""}
+    ${last && auto.pris < plan.pris - 1 ? `<div class="hjalp" style="flex-basis:100%">Automatiskt val skulle bli ${kr(plan.pris - auto.pris)} billigare (${esc(planNamn(auto))}).</div>` : ""}` : "";
+  const inkop = iCont_.map(d => { const tk = totalkostnad(d.a); return tk ? (d.a.pris_sek_exkl || 0) + (tk.avgift || 0) : null; });
+  const inkopSumma = inkop.reduce((s, v) => s + (v || 0), 0), prisSaknas = inkop.filter(v => v == null).length;
+  $("contVarde").innerHTML = iCont_.length ? `<div>Inköpsvärde (bud + köparavgift, exkl. moms)<b>${kr(inkopSumma)}</b></div>
+    <div>Containerfrakt till ${esc(hamn)}<b>${kr(plan.pris)}</b></div>
+    <div class="totalt">Varuvärde + frakt och container<b>${kr(inkopSumma + plan.pris)}</b></div>
+    ${prisSaknas ? `<div class="hjalp" style="flex-basis:100%">${prisSaknas} maskin(er) saknar pris och är inte medräknade.</div>` : ""}` : "";
+  const falt = (o, f) => `<input type="number" step="0.01" value="${o.m[f] ?? ""}" style="width:72px" class="${o.m.kalla[f] === "uppskattat" ? "uppskfalt" : ""}"
+      title="${o.m.kalla[f] === "uppskattat" ? "Uppskattat värde" : o.m.kalla[f] === "egen" ? "Eget värde" : o.m.kalla[f] === "annons" ? "Från annonsen" : "Saknas"}" onchange="andraMatt('${o.a.id}','${f}',this.value)">`;
+  const mattInfo = (o) => sokerMatt.has(o.a.id) ? `<br><span class="hjalp">⏳ Söker mått på internet …</span>`
+    : o.m.kalla.uppskattat ? `<br><span class="uppsk" title="${esc(o.a.uppskattat?.motiv || "")}">${uppskEtikett(o.m)}</span> ${kallLank(o.a.uppskattat)}
+      <button class="liten" onclick="uppskattaMatt('${o.a.id}', true)">Sök igen</button>`
+    : saknarMatt(o.a) ? `<br><button class="liten" onclick="uppskattaMatt('${o.a.id}', true)">Uppskatta mått</button>` : "";
+  const rad = (o, extra) => `<tr><td>${esc(o.a.titel)}<br><span class="hjalp">${esc(o.a.sajt_namn)} · ${kr(o.a.pris_sek_exkl)}</span>${mattInfo(o)}</td>
+      <td>${falt(o, "L")}</td><td>${falt(o, "B")}</td><td>${falt(o, "H")}</td><td>${falt(o, "kg")}</td>
+      <td>${extra}</td><td>${andel[o.a.id] ? kr(andel[o.a.id]) : "–"}</td><td><button class="liten" onclick="vaxlaContainer('${o.a.id}')">✕</button></td></tr>`;
+  const huvud = `<thead><tr><th>Maskin</th><th>Längd m</th><th>Bredd m</th><th>Höjd m</th><th>Vikt kg</th><th>Bästa enskilda transport</th><th>Fraktandel</th><th></th></tr></thead>`;
+  const stapel = (namn, anv, max, enhet, dec = 1) => { const pr = max ? Math.min(100, anv / max * 100) : 0;
+    const f = (v) => v.toLocaleString("sv-SE", { maximumFractionDigits: dec });
+    return `<div class="stapelrad"><span><b>${namn}:</b> ${f(anv)} av ${f(max)} ${enhet} används (${Math.round(pr)} %)</span>
+      <span class="kvar">Plats kvar: ${f(Math.max(0, max - anv))} ${enhet}</span></div>
+      <div class="stapel"><div class="${pr >= 100 ? "full" : pr >= 85 ? "nara" : ""}" style="width:${pr}%"></div></div>`; };
+  // En sektion per container
+  $("contLista").innerHTML = plan.delar.map((d, i) => { const t = d.t, p = d.p, lista = p.rader.flatMap(r => r.delar);
+    const inkopC = lista.reduce((s, x) => { const tk = totalkostnad(x.a); return s + (tk ? (x.a.pris_sek_exkl || 0) + (tk.avgift || 0) : 0); }, 0);
+    return `<section class="contsek"><h4>Container ${i + 1}: ${esc(t.namn)} <span>${kr(d.pris)} · ${lista.length} maskin${lista.length === 1 ? "" : "er"} · varuvärde ${kr(inkopC)}</span></h4>
+      <div class="hjalp" style="margin-bottom:4px">Sedd ovanifrån (${t.L} × ${t.B} m)</div>
+      <div class="ritning" style="height:${Math.round(90 * t.B / 2.35)}px">${p.rader.map(r => r.delar.map(x =>
+        `<div style="left:${(r.x + x.dx) / t.L * 100}%;top:${x.y / t.B * 100}%;width:${x.l / t.L * 100}%;height:${x.b / t.B * 100}%" title="${esc(x.a.titel)}">${esc(x.a.titel)}</div>`).join("")).join("")}</div>
+      ${stapel("Golvlängd", p.langd, t.L, "m")}${stapel("Golvyta", p.yta, t.L * t.B, "m²")}${stapel("Vikt", p.kg / 1000, t.kg / 1000, "ton")}
+      <table>${huvud}<tbody>${lista.map(x => rad(valda.find(o => o.a.id === x.a.id), esc(basta(x.m).text))).join("")}</tbody></table></section>`; }).join("")
+    || (valda.length ? "" : '<p class="hjalp">Inga maskiner valda. Klicka på "Lägg i container" på maskinkorten.</p>');
+  const ejLastade = [...plan.utanfor, ...utanMatt];
+  $("contUtanfor").innerHTML = ejLastade.length ? `<section class="contsek ej"><h4>Ej i container <span>${ejLastade.length} st</span></h4>
+    <table>${huvud}<tbody>${ejLastade.map(o => rad(o, utanMatt.includes(o) ? '<span class="varning">Mått saknas – fyll i eller uppskatta</span>'
+      : `${esc(basta(o.m).text)}<br><span class="varning">Ryms inte i någon container</span>`)).join("")}</tbody></table></section>` : "";
+  // Förslag: maskiner som får plats i någon av containrarna utan att en ny behövs
+  const forslag = kandMatt.length ? (window._synliga || annonser).filter(a => a.status !== "avslutad" && !c.ids.includes(a.id))
+    .map(a => ({ a, m: matt(a) })).filter(o => o.m.L && o.m.B && o.m.H)
+    .map(o => ({ ...o, d: plan.delar.findIndex(d => !packa([...d.lista, o], d.t).utanfor.length) })).filter(o => o.d >= 0)
+    .sort((x, y) => (y.m.L * y.m.B) - (x.m.L * x.m.B)).slice(0, 8) : [];
+  $("contForslag").innerHTML = kandMatt.length ? (forslag.length ? forslag.map(o => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--kram-2)">
+      <span>${esc(o.a.titel)} – ${o.m.L}×${o.m.B}×${o.m.H} m, ${kr(o.a.pris_sek_exkl)} (${esc(o.a.sajt_namn)}) · får plats i container ${o.d + 1}</span>
+      <button class="liten" onclick="vaxlaContainer('${o.a.id}')">Lägg till</button></div>`).join("")
+      : "Inga maskiner i nuvarande lista med kända mått får plats i utrymmet som är kvar.") : "Lägg först till maskiner med kända mått.";
+  if (!dlgCont.open) dlgCont.showModal();
+}
+
+
+/* ---------- Konkursanbud ---------- */
+const KONK_INTR = ["Varulager", "Maskiner", "Fordon", "Elektronik/mobil"];
+let konk = { poster: [], kallor: [], logg: [] }, konkTyp = "";
+async function laddaKonkurs() {
+  try { konk = await (await fetch("/api/konkurs")).json(); } catch (e) { return; }
+  const nya = konk.poster.filter(p => !p.last && (p.typer || "").split(",").some(t => KONK_INTR.includes(t))).length;
+  if ($("konkBricka")) $("konkBricka").innerHTML = nya ? `<span class="bricka">${nya}</span>` : "";
+}
+async function visaKonkurs() {
+  await laddaKonkurs();
+  const typer = [...new Set(konk.poster.flatMap(p => (p.typer || "").split(",").filter(Boolean)))];
+  $("konkTyper").innerHTML = ["", ...typer].map(t => `<span style="cursor:pointer;${konkTyp === t ? "background:var(--marin);color:var(--vit)" : ""}"
+    onclick="konkTyp='${t}';visaKonkurs()">${esc(t || "Alla")}</span>`).join("");
+  $("konkAntalKallor").textContent = konk.kallor.length;
+  $("konkKallor").innerHTML = konk.kallor.map(k => { const l = konk.logg.find(x => x.sajt === "konkurs:" + k.id);
+    return `<tr><td>${esc(k.namn)}</td><td>${l ? esc(l.status) : "Ej körd"}</td><td>${l ? l.antal : ""}</td>
+      <td>${l ? new Date(l.tid).toLocaleString("sv-SE") : ""}</td><td><a href="${esc(k.url)}" target="_blank" rel="noopener">Öppna sidan</a>
+      ${l && l.meddelande ? `<br><span class="hjalp">${esc(l.meddelande)}</span>` : ""}</td></tr>`; }).join("");
+  ritaKonkurs();
+  if (!dlgKonk.open) dlgKonk.showModal();
+}
+function ritaKonkurs() {
+  const q = $("konkSok").value.trim().toLowerCase(), idag = lokalIso().slice(0, 10);
+  const lista = konk.poster.filter(p => {
+    const t = (p.typer || "").split(",").filter(Boolean);
+    if ($("konkBaraIntr").checked && t.length && !t.some(x => KONK_INTR.includes(x))) return false;  // Utan typ (t.ex. bara PDF) visas
+    if (konkTyp && !t.includes(konkTyp)) return false;
+    if ($("konkDoljGamla").checked && p.sista_dag && p.sista_dag < idag) return false;
+    return !q || `${p.titel} ${p.kalla} ${p.utdrag}`.toLowerCase().includes(q);
+  });
+  $("konkLista").innerHTML = lista.length ? lista.map(p => { const t = (p.typer || "").split(",").filter(Boolean);
+    const dagar = p.sista_dag ? Math.round((new Date(p.sista_dag) - new Date(idag)) / 864e5) : null;
+    return `<section class="konkpost ${p.last ? "" : "ny"}">
+      <div class="konkrad"><div><a href="${esc(p.url)}" target="_blank" rel="noopener" onclick="markeraKonkurs('${p.id}','last',1,true)"><b>${esc(p.titel)}</b></a>
+        ${p.url.toLowerCase().endsWith(".pdf") ? '<span class="hjalp"> (PDF)</span>' : ""}${p.last ? "" : ' <span class="bricka">Ny</span>'}
+        <div class="hjalp">${esc(p.kalla)} · hittad ${new Date(p.forst_sedd).toLocaleDateString("sv-SE")}</div></div>
+        <div style="text-align:right">${p.sista_dag ? `<b class="${dagar < 0 ? "minus" : dagar <= 3 ? "varning" : ""}">Sista anbudsdag ${esc(p.sista_dag)}</b>
+          <div class="hjalp">${dagar < 0 ? "passerad" : dagar === 0 ? "i dag" : dagar + " dagar kvar"}</div>` : '<span class="hjalp">Sista dag: se underlaget</span>'}</div></div>
+      <div class="chips" style="margin:6px 0">${t.length ? "" : '<span>Okänt innehåll – se underlaget</span>'}${t.map(x => `<span${KONK_INTR.includes(x) ? ' style="background:#f4ead8;border-color:var(--guld)"' : ""}>${esc(x)}</span>`).join("")}</div>
+      ${p.utdrag ? `<details><summary class="hjalp">Visa beskrivning</summary><p style="white-space:pre-wrap;font-size:13px">${esc(p.utdrag)}</p></details>` : ""}
+      <div class="knapprad"><button class="liten" onclick="markeraKonkurs('${p.id}','last',${p.last ? 0 : 1})">${p.last ? "Markera som oläst" : "Markera som läst"}</button>
+        <button class="liten" onclick="markeraKonkurs('${p.id}','dold',1)">Dölj</button></div></section>`; }).join("")
+    : '<p class="hjalp">Inga konkursanbud som matchar. Klicka på "Hämta konkursanbud nu" eller ändra filtren.</p>';
+}
+async function markeraKonkurs(id, falt, varde = 1, tyst = false) {
+  await fetch("/api/konkurs/markera", { method: "POST", body: JSON.stringify({ id, falt, varde }) });
+  if (!tyst) visaKonkurs(); else laddaKonkurs();
+}
+async function hamtaKonkurs() {
+  const r = await (await fetch("/api/konkurs/hamta", { method: "POST" })).json();
+  visaToast(r.startad ? "Hämtar konkursanbud – listan uppdateras när det är klart." : "En hämtning pågår redan.");
+  kollaStatus();
+}
+
+/* ---------- Analys ---------- */
+function visaAnalys() {
+  const m = marknad(), per = {};
+  $("analysMarknad").textContent = m.namn;
+  annonser.forEach(a => {
+    const k = per[a.kategori] = per[a.kategori] || { n: 0, pris: [], tot: [], marg: [], sald: [] };
+    if (a.status === "avslutad") { if (a.slutpris || a.pris_sek_exkl) k.sald.push(a.slutpris || a.pris_sek_exkl); return; }
+    k.n++; if (a.pris_sek_exkl) k.pris.push(a.pris_sek_exkl);
+    const t = totalkostnad(a); if (t) k.tot.push(t.summa);
+    const l = lonsamhet(a); if (l && l.marginal != null) k.marg.push(l.marginal);
+  });
+  const snitt = (l) => l.length ? l.reduce((s, v) => s + v, 0) / l.length : null;
+  $("analysTabell").innerHTML = KATEGORIORDNING.filter(k => per[k]).map(k => { const d = per[k], sp = (m.salj_pris_kategori || {})[k];
+    const mg = snitt(d.marg);
+    return `<tr><td>${esc(k)}</td><td>${d.n}</td><td>${kr(snitt(d.pris))}</td><td>${kr(snitt(d.tot))}</td><td>${sp ? kr(sp) : "–"}</td>
+      <td class="${mg == null ? "" : mg >= 0 ? "plus" : "minus"}">${mg == null ? "–" : mg.toFixed(0) + " %"}</td><td>${d.sald.length}</td><td>${kr(snitt(d.sald))}</td></tr>`; }).join("");
+  fetch("/api/koplogg").then(r => r.json()).then(lista => {
+    const g = {};
+    lista.forEach(x => { const k = `${x.kategori || "Okänd"}|${x.marknad || "Okänd"}`; const d = g[k] = g[k] || { kop: 0, sald: 0, vinst: [], marg: [] };
+      d.kop++; if (x.salj_pris) { const v = x.salj_pris - kopKostnad(x); d.sald++; d.vinst.push(v); d.marg.push(v / x.salj_pris * 100); } });
+    $("analysKop").innerHTML = Object.entries(g).map(([k, d]) => { const [kat, mk] = k.split("|"), mg = snitt(d.marg);
+      return `<tr><td>${esc(kat)}</td><td>${esc(mk)}</td><td>${d.kop}</td><td>${d.sald}</td><td>${kr(snitt(d.vinst))}</td><td>${mg == null ? "–" : mg.toFixed(0) + " %"}</td></tr>`; }).join("")
+      || '<tr><td colspan="6" class="hjalp">Inga affärer i köploggen än.</td></tr>';
+  });
+  dlgAnalys.showModal();
+}
+
+/* ---------- Formaterad annonstext ---------- */
+const BRUS = /^(samtycke|information|om|details|about|consent|anpassa|customi[sz]e|tillåt alla|allow all|avvisa( alla)?|endast nödvändiga cookies|visa detaljer|skapa (ett )?konto|create account|logga in|sign in|registrera dig|menu|meny|back|följ|föregående|nästa|previous|next|dela|lägg till i favoriter|favoriter|visa alla bud|see bidding.*|alla bilder.*|all images|bild & film|digital visning|hoppa till innehåll|sök|google rating|nyhetsbrev|kundservice|sv|en|svenska|english|\d+\s*\/\s*\d+|:|dagar|timmar|minuter|sekunder|days?|hours?|minutes?|seconds?|lägg ett bud|nytt bud:?|nytt auto-bud:?|ökning:?|bud|budgivare.*|bud \(\d+st\).*|= autobud|lägg till i kalender|\d+m|\d+ min \d+ sek|loading is not available|equipment|utrustning|textbaserad \(markdown\) version av denna sida|använd ctrl \+ scroll.*|\d+ km|```(markdown)?|---|klassisk|bekväm|aktiv|previous|sälj (på|med) .*|sell at .*)$/i;
+const VILLKOR_ORD = /befintligt skick|bud kan inte|lagda bud|demontering|fraktsedlar|frakta|helpall|halvpall|eu-pall|fraktformulär|boka frakt|schenker|farligt gods|avisering|heta arbeten|lyfthjälp|lasthjälp|auktionsmäklare|teknisk besiktning|granskning|cookie|bud är bindande|bindande|villkor|betalning|faktura|avhämtning|upphämtning|utlämning|köparen (är )?ansvar|konsumentköplagen|integritetspolicy|provision|auktionsavgift|serviceavgift|slagavgift|payex|swish|finansiering|kontakta oss|frågor|klimatavtryck|co2/i;
+const SEKTIONER = [
+  ["Mått & vikt", /vikt|weight|vægt|vekt|längd|length|længde|lengde|bredd|width|bredde|höjd|height|højde|høyde|mått|dimension|volym|volume|kapacitet|lyft|räckvidd|grävdjup/i],
+  ["Teknisk data", /motor|engine|effekt|power|kw|hk|hp|bränsle|fuel|transmission|växellåda|gearbox|drivning|drive|framdrivning|hydraul|däck|tyre|tire|band|larv|axlar|axle|euro|stage|tier|utsläpp|emission|cylinder|hastighet|speed|tank|batteri|spänning|volt|ampere/i],
+  ["Villkor & utlämning", /visning|utlämning|avhämtning|upphämtning|betalning|frakt|export|moms|vat|avgift|fee|säljare|seller|adress|address|auktion|avslut|ends|reservationspris|reserve|utgångspris|ledande bud|leading bid|pris|plats|^ort|location/i],
+  ["Översikt", /märke|make|modell|model|variant|tillverkare|fabrikat|brand|årsmodell|^år|year|timmar|hours|mätarställning|^km|serienummer|serie|chassi|^vin|reg\.?nr|registrer|objekt|^id|färg|colou?r|skick|condition|bedömning|antal|kategori|typ|type/i],
+];
+// Retrade m.fl. skriver millimeter eller centimeter med enheten "m" – visa hur programmet tolkar värdet
+function tolkatMatt(e, v) {
+  const m = String(v).match(/^(\d+(?:[.,]\d+)?)\s*(m|meter)$/i), axel = /bredd|width|bredde/i.test(e) ? 1 : /höjd|height|højde|høyde/i.test(e) ? 2 : 0;
+  if (!m || !/längd|length|længde|lengde|bredd|width|bredde|höjd|height|højde|høyde/i.test(e)) return "";
+  const n = Number(m[1].replace(",", ".")); if (!(n > 30)) return "";
+  const [lo, hi] = [[0.3, 25], [0.3, 5], [0.3, 6]][axel], t = [n / 100, n / 1000].find(x => x >= lo && x <= hi) ?? n / 1000;
+  return ` <span class="hjalp">(tolkas som ${t.toLocaleString("sv-SE", { maximumFractionDigits: 2 })} m)</span>`;
+}
+function formateraText(text, titel) {
+  let rader = String(text || "").replace(/\r/g, "").replace(/&amp;/g, "&").split("\n").map(r => r.replace(/^\s*[*•-]\s+/, "").trim());
+  // Börja vid annonsens rubrik om den finns (hoppar över menyer överst)
+  const t = (titel || "").toLowerCase().slice(0, 24);
+  const start = t ? rader.findIndex(r => r.toLowerCase().includes(t)) : -1;
+  if (start > 0 && start < rader.length * 0.6) rader = rader.slice(start + 1);
+  // Ta bort budlistor och nedräkningar
+  const ut0 = []; let hoppa = 0;
+  for (let i = 0; i < rader.length; i++) {
+    const r = rader[i];
+    if (/^(bud \(\d+ ?st\)|budgivare\s+belopp|budhistorik$|bud$|bidding history)/i.test(r)) { hoppa = 80; continue; }
+    if (hoppa) { hoppa--; if (/^(visa alla bud|= autobud|upphämtning|frakt)$/i.test(r)) hoppa = 0; continue; }
+    if (/^\d{1,2}$/.test(r) && /^(dagar|timmar|minuter|sekunder|days?|hours?|min|:)$/i.test(rader[i + 1] || "")) continue;
+    ut0.push(r);
+  }
+  rader = ut0;
+  // Ta bort menyrader: minst fyra korta rader i följd utan siffror och kolon
+  const korta = (r) => r && r.length <= 30 && !/[:\d|]/.test(r);
+  const behall = rader.map(() => true);
+  for (let i = 0; i < rader.length;) {
+    if (!korta(rader[i])) { i++; continue; }
+    let j = i, n = 0;
+    while (j < rader.length && (korta(rader[j]) || !rader[j])) { if (rader[j]) n++; j++; }
+    if (n >= 4) for (let k = i; k < j; k++) behall[k] = false;
+    i = Math.max(j, i + 1);
+  }
+  // Sluta vid "fler objekt"-listor längst ner på sidan
+  const slut = rader.findIndex((r, i) => i > 5 && /^(mer från auktionen|objekt från samma kategori|liknande (objekt|maskiner|annonser|produkter)|andra tittade (också|på)|du kanske också gillar|rekommenderade objekt|similar (items|listings)|prenumerera på vårt nyhetsbrev)/i.test(r));
+  if (slut > 0) rader = rader.slice(0, slut);
+  const COOKIE = /koldioxid|co₂|co2e|flygresa|hur har vi räknat|klimatavtryck|nyhetsbrev|feedback, sett hur sajten|cookie|enhetsidentifierare|sociala medier|annons- och analys|personalise|social media|analytics partners|samtycke/i;
+  rader = rader.filter((r, i) => behall[i] && !BRUS.test(r) && !COOKIE.test(r));
+  const arEtikett = (r) => r && r.length <= 40 && !/[.!?]$/.test(r) && /^[A-ZÅÄÖÆØ]/.test(r) && !/\d/.test(r.replace(/\([^)]*\)/g, "")) &&
+    SEKTIONER.some(([, re]) => re.test(r.replace(/\([^)]*\)/g, "")));
+  const par = [], stycken = [], villkor = [], ovrigt = [], sedda = new Set();
+  const lagg = (lista, v) => { const k = v.toLowerCase(); if (!sedda.has(k)) { sedda.add(k); lista.push(v); } };
+  const laggPar = (e, v) => { e = e.replace(/[:\s]+$/, "").trim(); v = v.trim(); const k = (e + "|" + v).toLowerCase();
+    if (!e || !v || sedda.has(k)) return; sedda.add(k); par.push([e, v]); };
+  for (let i = 0; i < rader.length; i++) {
+    const r = rader[i];
+    if (!r) continue;
+    let m;
+    if (/:$/.test(r) && r === r.toUpperCase() && /[A-ZÅÄÖ]/.test(r)) continue;  // Rubrik som "MÅTT OCH VIKT:"
+    if (arEtikett(r) && !/:/.test(r) && rader[i + 1] && rader[i + 1].length <= 60 && !/:$/.test(rader[i + 1]) &&
+        (/\d/.test(rader[i + 1]) || !arEtikett(rader[i + 1]))) { laggPar(r, rader[i + 1]); i++; continue; }
+    if (/^[^.!?]{1,40}:$/.test(r) && rader[i + 1] && rader[i + 1].length <= 120 && !/:$/.test(rader[i + 1])) { laggPar(r, rader[i + 1]); i++; continue; }
+    if ((m = r.match(/^([^|\t]{1,40})\s*[|\t]\s*([^|\t]{1,80})$/))) { laggPar(m[1], m[2]); continue; }
+    if (r.includes("|") && r.split("|").length >= 4) { const d = r.split("|").map(x => x.trim()).filter(Boolean);
+      for (let k = 0; k + 1 < d.length; k += 2) laggPar(d[k], d[k + 1]); continue; }
+    if ((m = r.match(/^([A-ZÅÄÖa-zåäö][^:.!?]{1,32}):\s+(.{1,100})$/)) && !/\s(och|and|är|is)\s/.test(m[1])) { laggPar(m[1], m[2]); continue; }
+    if (VILLKOR_ORD.test(r)) { lagg(villkor, r); continue; }
+    if (r.length > 50 || /[.!?]$/.test(r)) { lagg(stycken, r); continue; }
+    lagg(ovrigt, r);
+  }
+  // Dela upp paren i sektioner
+  const grupper = Object.fromEntries(SEKTIONER.map(([n]) => [n, []])); grupper["Övrigt"] = [];
+  par.forEach(([e, v]) => { const s = SEKTIONER.find(([, re]) => re.test(e)); grupper[s ? s[0] : "Övrigt"].push([e, v]); });
+  const tabell = (lista) => `<dl class="spec">${lista.map(([e, v]) => `<dt>${esc(e)}</dt><dd>${esc(v)}${tolkatMatt(e, v)}</dd>`).join("")}</dl>`;
+  let html = "";
+  for (const namn of ["Översikt", "Mått & vikt", "Teknisk data"]) if (grupper[namn].length) html += `<section class="sektion"><h4>${namn}</h4>${tabell(grupper[namn])}</section>`;
+  if (stycken.length) html += `<section class="sektion"><h4>Beskrivning</h4>${stycken.map(s => `<p>${esc(s)}</p>`).join("")}</section>`;
+  if (grupper["Övrigt"].length) html += `<section class="sektion"><h4>Övriga uppgifter</h4>${tabell(grupper["Övrigt"])}</section>`;
+  if (ovrigt.length) html += `<section class="sektion"><h4>Utrustning och övrigt</h4><div class="chips">${ovrigt.slice(0, 40).map(s => `<span>${esc(s)}</span>`).join("")}</div></section>`;
+  if (grupper["Villkor & utlämning"].length || villkor.length) html += `<details class="sektion"><summary>Villkor, visning och utlämning</summary>
+    ${tabell(grupper["Villkor & utlämning"])}${villkor.map(s => `<p>${esc(s)}</p>`).join("")}</details>`;
+  return html || `<p class="hjalp">Ingen text sparad.</p>`;
+}
+function faktaRuta(a, d) {
+  const u = matt(a), f = (v) => v == null ? null : v.toLocaleString("sv-SE", { maximumFractionDigits: 2 });
+  const rutor = [["Märke", a.marke], ["Årsmodell", a.ar], ["Timmar", a.timmar ? f(a.timmar) + " h" : null], ["Plats", a.ort],
+    ["Mått L×B×H", u.L && u.B && u.H ? `${f(u.L)} × ${f(u.B)} × ${f(u.H)} m` : null], ["Vikt", u.kg ? f(u.kg) + " kg" : null],
+    ["Slutar", a.sluttid ? new Date(a.sluttid).toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" }) : null],
+    ["Kategori", a.kategori], ["Sajt", a.sajt_namn]].filter(([, v]) => v != null && v !== "");
+  const upp = u.kalla.uppskattat ? `<div class="hjalp" style="margin-top:6px"><span class="uppsk">${uppskEtikett(u)}</span> ${kallLank(a.uppskattat)}</div>` : "";
+  return `<div class="fakta">${rutor.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>${upp}`;
+}
+
+/* ---------- Detaljvy ---------- */
+async function visaDetalj(id) {
+  const a = annonser.find(x => x.id === id), d = await (await fetch("/api/annons?id=" + id)).json();
+  $("detaljTitel").textContent = a.titel; $("detaljLank").href = a.url;
+  const tot = totalkostnad(a), lon = lonsamhet(a);
+  $("detaljKropp").innerHTML = `${d.bilder.length ? `<img class="stor" id="storBild" src="${esc(d.bilder[0])}">
+      <div class="galleri">${d.bilder.map(b => `<img src="${esc(b)}" loading="lazy" onclick="document.getElementById('storBild').src=this.src">`).join("")}</div>` : ""}
+    <div class="summa"><div>Pris exkl. moms<b>${kr(a.pris_sek_exkl)}</b></div><div>Totalt till ${esc(marknad().frakt?.hamn || "")}<b>${kr(tot?.summa)}</b></div>
+      ${lon ? `<div>Maxbud<b>${kr(lon.maxbud)}</b></div>` : ""}${lon?.vinst != null ? `<div>Vinst<b>${kr(lon.vinst)}</b></div>` : ""}</div>
+    ${tot ? `<table style="margin-bottom:14px">${Object.entries(tot.delar).map(([k,v]) => `<tr><td>${esc(k)}</td><td style="text-align:right">${kr(v)}</td></tr>`).join("")}</table>` : ""}
+    ${marknadsVarningar(a).map(v => `<div class="sa ${v.niva}" style="margin-bottom:6px"><b>${esc(v.marknad)}:</b> ${esc(v.text)} – kan vara tillåtet för andra marknader.</div>`).join("")}
+    ${faktaRuta(a, d)}
+    <div class="annonstext">${formateraText(d.text, a.titel)}</div>
+    <details class="sektion"><summary>Visa hela originaltexten</summary><div class="radtext">${esc(d.text || "")}</div></details>`;
+  dlgDetalj.showModal();
+}
+
+/* ---------- Bevakningar ---------- */
+function nuvarandeFilter() {
+  return { sok: $("sok").value.trim(), kategori: [...valda.kategori], saljtyp: [...valda.saljtyp], kalla: [...valda.kalla],
+    maxpris: $("f150").checked ? 150000 : ($("f300").checked ? 300000 : null),
+    marken: $("fBaraMarke").checked ? inst.markerade_marken : [], max_alder: $("f15").checked ? (Number($("egenAlder").value) || null) : null,
+    vy: JSON.parse(localStorage.getItem("scandoraFilter") || "{}") };
+}
+function matchar(a, f) {
+  if (a.status === "avslutad") return false;
+  const q = (f.sok || "").toLowerCase();
+  if (q && !`${a.titel} ${a.marke} ${a.ort} ${a.sajt_namn} ${a.kategori}`.toLowerCase().includes(q)) return false;
+  if (f.kategori?.length && !f.kategori.includes(a.kategori)) return false;
+  if (f.saljtyp?.length && !f.saljtyp.includes(a.saljtyp)) return false;
+  if (f.kalla?.length && !f.kalla.includes(a.sajt_namn)) return false;
+  if (f.maxpris && a.pris_sek_exkl != null && a.pris_sek_exkl > f.maxpris) return false;
+  if (f.marken?.length && !f.marken.map(m => m.toLowerCase()).includes((a.marke || "").toLowerCase())) return false;
+  if (f.max_alder && a.ar && a.ar < AR - f.max_alder) return false;
+  return true;
+}
+function beskriv(f) {
+  const d = [];
+  if (f.sok) d.push(`"${f.sok}"`); if (f.kategori?.length) d.push(f.kategori.join(", ")); if (f.saljtyp?.length) d.push(f.saljtyp.join(", "));
+  if (f.kalla?.length) d.push(f.kalla.join(", ")); if (f.maxpris) d.push(`max ${kr(f.maxpris)}`); if (f.marken?.length) d.push(f.marken.join("/"));
+  if (f.max_alder) d.push(`max ${f.max_alder} år`); return d.join(" · ") || "Alla maskiner";
+}
+function nyaFor(b) { return annonser.filter(a => (a.forst_sedd || "") > (b.senast_visad || "") && matchar(a, b.filter)).length; }
+function bevakningsBricka() {
+  const n = bevakningar.reduce((s, b) => s + nyaFor(b), 0);
+  $("bevBricka").innerHTML = n ? `<span class="bricka">${n}</span>` : "";
+}
+async function sparaBevakningFraga() {
+  const namn = prompt("Namn på bevakningen (t.ex. Volvo-hjullastare under 300 000):", beskriv(nuvarandeFilter()));
+  if (!namn) return;
+  await post("/api/bevakningar", { namn, filter: nuvarandeFilter() });
+  bevakningar = await (await fetch("/api/bevakningar")).json(); bevakningsBricka(); visaToast("Bevakningen är sparad.");
+  if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+}
+function visaBevakningar() {
+  $("bevTabell").innerHTML = bevakningar.length ? bevakningar.map(b => `<tr><td><b>${esc(b.namn)}</b></td><td class="hjalp">${esc(beskriv(b.filter))}</td>
+    <td>${nyaFor(b) ? `<span class="bricka">${nyaFor(b)}</span>` : "0"}</td>
+    <td><button class="liten" onclick="anvandBevakning(${b.id})">Visa</button> <button class="liten" onclick="taBortBevakning(${b.id})">Ta bort</button></td></tr>`).join("")
+    : '<tr><td colspan="4" class="hjalp">Inga bevakningar än. Ställ in sök och filter och klicka på "Spara nuvarande sökning".</td></tr>';
+  dlgBev.showModal();
+}
+async function anvandBevakning(id) {
+  const b = bevakningar.find(x => x.id === id); if (!b) return;
+  if (b.filter.vy) aterstall(b.filter.vy);
+  bygg("kategorier", "kategori", KATEGORIORDNING); bygg("saljtyper", "saljtyp"); bygg("kallor", "kalla");
+  $("sortering").value = "nyast"; rita(); dlgBev.close();
+  await post("/api/bevakningar/visad", { id }); b.senast_visad = lokalIso(); bevakningsBricka();
+}
+async function taBortBevakning(id) {
+  if (!confirm("Ta bort bevakningen?")) return;
+  await post("/api/bevakningar/ta-bort", { id }); bevakningar = bevakningar.filter(b => b.id !== id); bevakningsBricka(); visaBevakningar();
+}
+
+/* ---------- Köplogg ---------- */
+async function kopt(id) {
+  const a = annonser.find(x => x.id === id), tot = totalkostnad(a) || {};
+  const pris = Number(prompt(`Vad blev det slutliga priset exkl. moms för\n${a.titel}?`, Math.round(a.pris_sek_exkl || 0)));
+  if (!pris) return;
+  const t2 = totalkostnad(a, pris) || tot;
+  await post("/api/koplogg", { annons_id: a.id, titel: a.titel, url: a.url, sajt: a.sajt_namn, kategori: a.kategori, marknad: marknad().namn, kopdatum: lokalIso().slice(0, 10),
+    kop_pris: pris, avgift: Math.round(t2.avgift || 0), transport: Math.round(t2.transport || 0), frakt: Math.round(t2.frakt || 0),
+    ovrigt: Number(inst.inspektion_kr) || 0, salj_pris: a.salj_pris || null, status: "Köpt" });
+  visaToast("Tillagd i köploggen."); visaKoplogg();
+}
+async function nyKop() {
+  await post("/api/koplogg", { titel: "Ny maskin", kopdatum: lokalIso().slice(0, 10), status: "Köpt" }); visaKoplogg();
+}
+const kopKostnad = (k) => ["kop_pris","avgift","transport","frakt","ovrigt"].reduce((s, f) => s + (Number(k[f]) || 0), 0);
+async function visaKoplogg() {
+  koplista = await (await fetch("/api/koplogg")).json();
+  const falt = (k, f, typ = "number", bredd = 90) => `<input type="${typ}" value="${esc(k[f] ?? "")}" style="width:${bredd}px" onchange="andraKop(${k.id}, '${f}', this.value, '${typ}')">`;
+  $("kopTabell").innerHTML = koplista.length ? koplista.map(k => {
+    const vinst = k.salj_pris ? k.salj_pris - kopKostnad(k) : null;
+    return `<tr><td>${falt(k, "titel", "text", 180)}${k.url ? `<br><a class="hjalp" href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.sajt || "annons")}</a>` : ""}</td>
+      <td>${falt(k, "kopdatum", "date", 130)}</td><td>${falt(k, "kop_pris")}</td><td>${falt(k, "avgift", "number", 70)}</td>
+      <td>${falt(k, "transport", "number", 70)}</td><td>${falt(k, "frakt", "number", 80)}</td><td>${falt(k, "ovrigt", "number", 70)}</td>
+      <td>${falt(k, "salj_pris")}</td><td>${falt(k, "salj_datum", "date", 130)}</td><td>${falt(k, "marknad", "text", 110)}</td><td>${falt(k, "kund", "text", 110)}</td>
+      <td class="${vinst == null ? "" : vinst >= 0 ? "plus" : "minus"}">${vinst == null ? "–" : kr(vinst)}</td>
+      <td><button class="liten" onclick="taBortKop(${k.id})">✕</button></td></tr>`; }).join("")
+    : '<tr><td colspan="13" class="hjalp">Inga köp än. Klicka på "Markera som köpt" på en maskin.</td></tr>';
+  const kostnad = koplista.reduce((s, k) => s + kopKostnad(k), 0), salda = koplista.filter(k => k.salj_pris);
+  const intakt = salda.reduce((s, k) => s + Number(k.salj_pris), 0), vinst = salda.reduce((s, k) => s + k.salj_pris - kopKostnad(k), 0);
+  $("kopSumma").innerHTML = `<div>Köpta maskiner<b>${koplista.length}</b></div><div>Investerat totalt<b>${kr(kostnad)}</b></div>
+    <div>Sålda<b>${salda.length}</b></div><div>Försäljning<b>${kr(intakt)}</b></div><div>Vinst på sålda<b>${kr(vinst)}</b></div>`;
+  if (!dlgKop.open) dlgKop.showModal();
+}
+async function andraKop(id, f, v, typ) {
+  const k = koplista.find(x => x.id === id); k[f] = typ === "number" ? (v === "" ? null : Number(v)) : v;
+  await post("/api/koplogg", k); visaKoplogg();
+}
+async function taBortKop(id) { if (!confirm("Ta bort raden ur köploggen?")) return; await post("/api/koplogg/ta-bort", { id }); visaKoplogg(); }
+
+/* ---------- Export och rapport ---------- */
+function csv(rader, filnamn) {
+  const text = "﻿" + rader.map(r => r.map(v => { const s = String(v ?? ""); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(";")).join("\r\n");
+  const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  l.download = filnamn; l.click();
+}
+const heltal = (v) => v == null || isNaN(v) ? "" : Math.round(v);
+function exporteraCsv() {
+  const rader = [["Titel","Märke","Kategori","Årsmodell","Timmar","Ort","Sajt","Försäljning","Pris exkl moms","Köparavgift","Totalkostnad (" + marknad().namn + ")",
+    "Säljpris","Vinst","Marginal %","Maxbud","Slutar","Marknadsvarningar","Länk","Bild"]];
+  (window._synliga || []).forEach(a => { const t = totalkostnad(a), l = lonsamhet(a);
+    rader.push([a.titel, a.marke, a.kategori, a.ar, a.timmar, a.ort, a.sajt_namn, a.saljtyp, heltal(a.pris_sek_exkl), heltal(t?.avgift), heltal(t?.summa),
+      heltal(l?.saljpris), heltal(l?.vinst), l?.marginal != null ? l.marginal.toFixed(1).replace(".", ",") : "", heltal(l?.maxbud),
+      a.sluttid ? a.sluttid.replace("T", " ") : "", marknadsVarningar(a).map(v => v.text).join(" | "), a.url, a.bild]); });
+  csv(rader, `Scandora maskiner ${new Date().toISOString().slice(0, 10)}.csv`);
+}
+function exporteraKopCsv() {
+  const rader = [["Maskin","Kategori","Marknad","Sajt","Köpdatum","Köppris","Köparavgift","Transport","Frakt","Övrigt","Total kostnad","Såld för","Säljdatum","Kund","Vinst","Länk"]];
+  koplista.forEach(k => rader.push([k.titel, k.kategori, k.marknad, k.sajt, k.kopdatum, k.kop_pris, k.avgift, k.transport, k.frakt, k.ovrigt, kopKostnad(k),
+    k.salj_pris, k.salj_datum, k.kund, k.salj_pris ? k.salj_pris - kopKostnad(k) : "", k.url]));
+  csv(rader, `Scandora köplogg ${new Date().toISOString().slice(0, 10)}.csv`);
+}
+function rapport() {
+  const favs = annonser.filter(a => a.fav && a.status !== "avslutad");
+  const lista = favs.length ? favs : (window._synliga || []).slice(0, 20);
+  const w = window.open("", "_blank");
+  w.document.write(`<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><title>Maskiner för godkännande – Scandora Trade Group</title>
+    <style>body{font:13px "Segoe UI",Arial,sans-serif;color:#1e2a35;margin:24px} h1{font:600 22px "Book Antiqua",Georgia,serif;color:#1e3448;letter-spacing:.08em}
+    .m{display:grid;grid-template-columns:260px 1fr;gap:16px;border-top:1px solid #dbc9bd;padding:14px 0;page-break-inside:avoid}
+    img{width:260px;aspect-ratio:4/3;object-fit:cover;border-radius:4px} h2{font:600 16px Georgia,serif;color:#1e3448;margin:0 0 6px}
+    td{padding:2px 10px 2px 0} .v{color:#a33b2f} .top{display:flex;align-items:center;gap:14px} .top img{width:70px;aspect-ratio:auto}
+    @media print{button{display:none}}</style></head><body>
+    <div class="top"><img src="${location.origin}/logo.png"><div><h1>MASKINER FÖR GODKÄNNANDE</h1>Scandora Trade Group AB · Målmarknad: ${esc(marknad().namn)} · ${new Date().toLocaleDateString("sv-SE")}</div></div>
+    <p><button onclick="print()">Skriv ut / spara som PDF</button></p>
+    ${lista.map(a => { const t = totalkostnad(a), l = lonsamhet(a); return `<div class="m">${a.bild ? `<img src="${esc(a.bild)}">` : "<div></div>"}<div>
+      <h2>${esc(a.titel)}</h2><table>
+      <tr><td>Sajt</td><td>${esc(a.sajt_namn)} (${esc(a.saljtyp)})</td></tr><tr><td>Årsmodell / timmar</td><td>${a.ar || "okänt"} / ${a.timmar ? a.timmar.toLocaleString("sv-SE") + " h" : "–"}</td></tr>
+      <tr><td>Plats</td><td>${esc(a.ort || "–")}</td></tr><tr><td>Pris nu (exkl. moms)</td><td><b>${kr(a.pris_sek_exkl)}</b></td></tr>
+      <tr><td>Totalt till ${esc(marknad().frakt?.hamn || "")}</td><td>${kr(t?.summa)}</td></tr>
+      ${l ? `<tr><td>Förväntat säljpris</td><td>${kr(l.saljpris)}</td></tr><tr><td>Vinst</td><td>${l.vinst != null ? kr(l.vinst) + " (" + l.marginal.toFixed(0) + " %)" : "–"}</td></tr><tr><td>Maxbud</td><td><b>${kr(l.maxbud)}</b></td></tr>` : ""}
+      <tr><td>Slutar</td><td>${a.sluttid ? a.sluttid.replace("T", " ") : "–"}</td></tr>
+      ${a.anteckning ? `<tr><td>Anteckning</td><td>${esc(a.anteckning)}</td></tr>` : ""}</table>
+      ${marknadsVarningar(a).map(v => `<div class="v">${esc(v.marknad)}: ${esc(v.text)}</div>`).join("")}
+      <div><a href="${esc(a.url)}">${esc(a.url)}</a></div></div></div>`; }).join("")}</body></html>`);
+  w.document.close();
+}
+
+/* ---------- Hämtning, status och aviseringar ---------- */
+async function hamta() { await post("/api/hamta", {}); kollaStatus(); }
+let varKor = false;
+function visaToast(text) {
+  const d = document.createElement("div"); d.className = "toast"; d.textContent = text; document.body.appendChild(d);
+  setTimeout(() => d.remove(), 6000);
+}
+async function kollaStatus() {
+  const s = await (await fetch("/api/status")).json();
+  $("hamtaKnapp").disabled = s.kor;
+  $("statusrad").textContent = s.kor ? s.meddelande : (s.klar ? `Senast hämtat ${new Date(s.klar).toLocaleString("sv-SE")}. ${s.meddelande}` : s.meddelande);
+  (s.aviseringar || []).filter(n => n.tid > senastVisadeAvisering).forEach(n => {
+    if (senastVisadeAvisering) visaToast(`${n.titel}: ${n.text}`);
+    senastVisadeAvisering = n.tid;
+  });
+  if (!senastVisadeAvisering) senastVisadeAvisering = lokalIso();
+  if (varKor && !s.kor) { ladda(); laddaKonkurs(); if (dlgKonk.open) visaKonkurs(); }
+  varKor = s.kor;
+  setTimeout(kollaStatus, s.kor ? 3000 : 30000);
+  return s;
+}
+
+async function visaStatus() {
+  const s = await (await fetch("/api/status")).json();
+  $("statusTabell").innerHTML = sajter.map(sj => { const l = s.logg.find(x => x.sajt === sj.id);
+    if (!sj.aktiv) return `<tr><td>${esc(sj.namn)}</td><td>Avstängd</td><td></td><td></td><td class="hjalp">${esc(sj.notering || "Avstängd under Inställningar")}</td></tr>`;
+    return `<tr><td>${esc(sj.namn)}</td><td>${l ? esc(l.status) : "Ej körd"}</td><td>${l ? l.antal : ""}</td>
+      <td>${l ? new Date(l.tid).toLocaleString("sv-SE") : ""}</td><td class="hjalp">${l ? esc(l.meddelande) : ""}</td></tr>`; }).join("");
+  dlgStatus.showModal();
+}
+
+/* ---------- Inställningar ---------- */
+const INST_FALT = { iKassa: "kassa_kr", iMarginal: "mal_marginal_procent", iKrKm: "transport_kr_per_km", iTranspMin: "transport_minimum_kr",
+  iInspektion: "inspektion_kr", iEur: "eur_till_sek", iGbp: "gbp_till_sek", iNok: "nok_till_sek", iDkk: "dkk_till_sek", iAutoTimmar: "auto_hamta_intervall_timmar", iPaminn: "paminn_minuter_fore_slut" };
+function visaInstallningar() {
+  Object.entries(INST_FALT).forEach(([id, k]) => $(id).value = inst[k] ?? "");
+  $("iAutoKlockan").value = inst.auto_hamta_klockan || "";
+  $("iMoms").checked = inst.moms_avdragsgill !== false; $("iNyckel").value = inst.anthropic_api_nyckel || "";
+  $("saljKategorier").innerHTML = KATEGORIORDNING.map(k => `<div class="falt" style="grid-template-columns:1fr 130px;margin:0"><label>${esc(k)}</label>
+    <input type="number" step="1000" class="sKat" data-kat="${esc(k)}" value="${(marknad().salj_pris_kategori || {})[k] || 0}"></div>`).join("");
+  const m = marknad(), f = m.frakt || {};
+  document.querySelectorAll(".instMarknad").forEach(e => e.textContent = m.namn);
+  $("mHamn").value = f.hamn || ""; $("mContainer").value = f.container_kr ?? ""; $("mRoro").value = f.roro_kr_per_fraktton ?? "";
+  $("mRoroMin").value = f.roro_minimum_kr ?? ""; $("mSchablon").value = f.schablon_kr ?? "";
+  CTYPER.forEach(t => { if (t.falt && t.falt !== "container_kr") $(t.inputId).value = Math.round(ctypPris(t)); });
+  $("mKallor").innerHTML = (m.info ? esc(m.info) + "<br>" : "") + ((m.kallor || []).length ? "Källor: " + m.kallor.map(esc).join(" · ") : "") +
+    (m.frakt?.frakt_info ? "<br><br><b>Frakt:</b> " + esc(m.frakt.frakt_info) : "") +
+    ((m.frakt?.frakt_kallor || []).length ? "<br>Fraktkällor: " + m.frakt.frakt_kallor.map(esc).join(" · ") : "") +
+    "<br>Importregler ändras – kontrollera alltid med en speditör eller importör före affären. Fraktpriserna är antaganden.";
+  $("sajtTabell").innerHTML = sajter.map(s => `<tr><td><input type="checkbox" data-id="${s.id}" class="sAktiv" ${s.aktiv ? "checked" : ""} disabled></td>
+    <td>${esc(s.namn)}<br><span class="hjalp">${esc(s.typ)}</span></td><td class="hjalp">${esc(s.avgift_info || "")}</td>
+    <td><input type="number" step="0.5" min="0" data-id="${s.id}" class="sAvgift" value="${s.egen_avgift_procent || 0}" style="width:80px"></td></tr>`).join("");
+  dlgInst.showModal();
+}
+async function sparaInstallningar() {
+  const nyInst = { moms_avdragsgill: $("iMoms").checked, anthropic_api_nyckel: $("iNyckel").value.trim(), auto_hamta_klockan: $("iAutoKlockan").value,
+  };
+  const m = marknad();
+  m.salj_pris_kategori = Object.fromEntries([...document.querySelectorAll(".sKat")].map(i => [i.dataset.kat, Number(i.value) || 0]));
+  m.frakt = { ...(m.frakt || {}), hamn: $("mHamn").value, container_kr: Number($("mContainer").value) || 0, roro_kr_per_fraktton: Number($("mRoro").value) || 0,
+              roro_minimum_kr: Number($("mRoroMin").value) || 0, schablon_kr: Number($("mSchablon").value) || 0 };
+  CTYPER.forEach(t => { if (t.falt && t.falt !== "container_kr") m.frakt[t.falt] = Number($(t.inputId).value) || 0; });
+  nyInst.marknader = inst.marknader; nyInst.egen_max_alder = Number($("egenAlder").value) || 15;
+  Object.entries(INST_FALT).forEach(([id, k]) => nyInst[k] = Number($(id).value) || 0);
+  const nySajter = sajter.map(s => ({ id: s.id, aktiv: document.querySelector(`.sAktiv[data-id="${s.id}"]`).checked,
+    egen_avgift_procent: +document.querySelector(`.sAvgift[data-id="${s.id}"]`).value }));
+  await post("/api/installningar", { installningar: nyInst, sajter: nySajter });
+  dlgInst.close(); ladda();
+}
+
+["sok", ...FILTER_IDS, "sortering"].forEach(id => $(id).addEventListener(id === "sok" ? "input" : "change", rita));
+VARDE_IDS.forEach(id => $(id).addEventListener("change", rita));
+$("f150").addEventListener("change", () => { if ($("f150").checked) $("f300").checked = false; rita(); });
+$("f300").addEventListener("change", () => { if ($("f300").checked) $("f150").checked = false; rita(); });
+aterstall(); ladda(); kollaStatus(); contBricka(); laddaKonkurs(); setInterval(() => annonser.length && rita(), 60000);
+</script>
+</body>
+</html>

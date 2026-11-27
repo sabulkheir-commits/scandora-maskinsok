@@ -1,0 +1,1071 @@
+{
+  "installningar": {
+    "max_annonser_per_sajt": 90,
+    "max_sidor_per_sajt": 180,
+    "samtidiga_flikar": 3,
+    "eur_till_sek": 11.05,
+    "max_alder_ar": 15,
+    "transport_kr_per_km": 30,
+    "transport_minimum_kr": 3000,
+    "inspektion_kr": 5000,
+    "moms_avdragsgill": true,
+    "markerade_marken": [
+      "Volvo",
+      "Caterpillar",
+      "Komatsu"
+    ],
+    "anthropic_api_nyckel": "",
+    "ai_modell": "claude-haiku-5-5",
+    "nominatim_epost": "",
+    "mal_marginal_procent": 25,
+    "kassa_kr": 0,
+    "salj_pris_procent_av_inkop": 0,
+    "auto_hamta_klockan": "",
+    "auto_hamta_intervall_timmar": 0,
+    "paminn_minuter_fore_slut": 60,
+    "dkk_till_sek": 1.48,
+    "nok_till_sek": 1.05,
+    "marknader": [
+      {
+        "id": "alla",
+        "namn": "Alla marknader",
+        "varmt": false,
+        "frakt": {
+          "hamn": "Jeddah",
+          "container_kr": 45000,
+          "roro_kr_per_fraktton": 1000,
+          "roro_minimum_kr": 25000,
+          "schablon_kr": 50000,
+          "container20_kr": 27000,
+          "container40hc_kr": 46500,
+          "opentop_kr": 63000,
+          "flatrack20_kr": 49000,
+          "flatrack40_kr": 80000,
+          "frakt_info": "Göteborg → Jeddah. Grundfrakt ca 975 USD/20' (Hapag-Lloyd) plus krigs-/nödtillägg ca 1 800 USD/20' och 3 000 USD/40' (Maersk). Kurs 9,7 kr/USD.",
+          "frakt_kallor": [
+            "https://www.hapag-lloyd.com (prisannons Nordeuropa–Mellanöstern, april 2026)",
+            "https://www.maersk.com (Emergency Contingency Surcharge Nordeuropa–Jeddah/Aqaba, mars 2026)",
+            "https://globy.com/freight-calculator (Rotterdam–Jeddah, Pireus/Valencia–Mombasa, nov 2026)",
+            "https://www.greathensen.com/en/guide/flat-rack-container-guide.html (flat rack 1,5–3× vanlig container)",
+            "https://calculatecbm.com/flat-rack-calculator (flat rack 20–40 % dyrare än open top)"
+          ]
+        },
+        "max_alder": {},
+        "regler": [],
+        "salj_pris_kategori": {
+          "Kompaktmaskiner": 0,
+          "Liftar & teleskoplastare": 0,
+          "Betongutrustning": 0,
+          "Krossar & sorterverk": 0,
+          "Grävmaskiner": 0,
+          "Hjullastare": 0,
+          "Dumprar": 0,
+          "Väg & packning": 0,
+          "Kranar": 0,
+          "Truckar & lager": 0,
+          "Skog": 0,
+          "Lantbruk": 0,
+          "Kraft, el & kompressorer": 0,
+          "Lastbilar & fordon": 0,
+          "Lastbilar med kran & lastväxlare": 0,
+          "Bussar & specialfordon": 0,
+          "Redskap & reservdelar": 0,
+          "Verkstad & industri": 0,
+          "Övrigt": 0,
+          "Containrar & bodar": 0
+        },
+        "info": "Inga marknadsregler används. Frakten räknas som till Jeddah.",
+        "populara": [
+          "Verkstad & industri",
+          "Containrar & bodar",
+          "Redskap & reservdelar",
+          "Kraft, el & kompressorer"
+        ],
+        "populara_info": "Säljer på de flesta marknader"
+      },
+      {
+        "id": "saudi",
+        "namn": "Saudiarabien",
+        "varmt": true,
+        "frakt": {
+          "hamn": "Jeddah",
+          "container_kr": 45000,
+          "roro_kr_per_fraktton": 1000,
+          "roro_minimum_kr": 25000,
+          "schablon_kr": 50000,
+          "container20_kr": 27000,
+          "container40hc_kr": 46500,
+          "opentop_kr": 63000,
+          "flatrack20_kr": 49000,
+          "flatrack40_kr": 80000,
+          "frakt_info": "Göteborg → Jeddah. Grundfrakt ca 975 USD/20' (Hapag-Lloyd) plus krigs-/nödtillägg ca 1 800 USD/20' och 3 000 USD/40' (Maersk). Kurs 9,7 kr/USD.",
+          "frakt_kallor": [
+            "https://www.hapag-lloyd.com (prisannons Nordeuropa–Mellanöstern, april 2026)",
+            "https://www.maersk.com (Emergency Contingency Surcharge Nordeuropa–Jeddah/Aqaba, mars 2026)",
+            "https://globy.com/freight-calculator (Rotterdam–Jeddah, Pireus/Valencia–Mombasa, nov 2026)",
+            "https://www.greathensen.com/en/guide/flat-rack-container-guide.html (flat rack 1,5–3× vanlig container)",
+            "https://calculatecbm.com/flat-rack-calculator (flat rack 20–40 % dyrare än open top)"
+          ]
+        },
+        "max_alder": {
+          "maskiner": 15,
+          "lastbilar": 5
+        },
+        "regler": [
+          {
+            "monster": "(^|\\W)(däck|dubbdäck|vinterdäck|sommardäck|reifen|tyres?|tires?)(\\W|$)",
+            "niva": "rod",
+            "text": "Begagnade däck får inte importeras"
+          },
+          {
+            "monster": "kylskåp|kyl/frys|frysbox|frysskåp|tvättmaskin|torktumlare|diskmaskin|spis|vitvar|mikrovågsugn",
+            "niva": "rod",
+            "text": "Begagnade vitvaror får inte importeras"
+          },
+          {
+            "monster": "kläder|arbetskläder|skor|textil",
+            "niva": "rod",
+            "text": "Begagnade kläder får inte importeras"
+          },
+          {
+            "monster": "reservdel|spare part|växellåda|cylinder|pump|startmotor|generator|turbo|insprutning|bildel",
+            "kategorier": [
+              "Redskap & reservdelar"
+            ],
+            "niva": "gul",
+            "text": "Begagnade reservdelar: bara huvudkomponenter tillåts – kontrollera"
+          }
+        ],
+        "salj_pris_kategori": {
+          "Kompaktmaskiner": 0,
+          "Liftar & teleskoplastare": 0,
+          "Betongutrustning": 0,
+          "Krossar & sorterverk": 0,
+          "Grävmaskiner": 0,
+          "Hjullastare": 0,
+          "Dumprar": 0,
+          "Väg & packning": 0,
+          "Kranar": 0,
+          "Truckar & lager": 0,
+          "Skog": 0,
+          "Lantbruk": 0,
+          "Kraft, el & kompressorer": 0,
+          "Lastbilar & fordon": 0,
+          "Lastbilar med kran & lastväxlare": 0,
+          "Bussar & specialfordon": 0,
+          "Redskap & reservdelar": 0,
+          "Verkstad & industri": 0,
+          "Övrigt": 0,
+          "Containrar & bodar": 0
+        },
+        "info": "Tunga maskiner max 15 år från tillverkningsåret, lastbilar över 3,5 ton max 5 år. SABER/SASO-certifikat krävs före skeppning. Importören måste vara registrerad i maskinbranschen.",
+        "kallor": [
+          "https://qanoniah.com (SASO: Import Requirements for Heavy Equipment)",
+          "https://cargolink.sa/customs-card-heavy-equipment",
+          "https://truckoo.com/en/blog/exporting-used-trucks-age-limits-import-rules-20-countries"
+        ],
+        "populara": [
+          "Hjullastare",
+          "Grävmaskiner",
+          "Liftar & teleskoplastare",
+          "Kompaktmaskiner",
+          "Kraft, el & kompressorer",
+          "Truckar & lager"
+        ],
+        "populara_info": "Byggboom och växande uthyrningsmarknad (Vision 2030)"
+      },
+      {
+        "id": "uae",
+        "namn": "Förenade Arabemiraten",
+        "varmt": true,
+        "frakt": {
+          "hamn": "Khor Fakkan + lastbil till Dubai",
+          "container_kr": 50000,
+          "roro_kr_per_fraktton": 1200,
+          "roro_minimum_kr": 30000,
+          "schablon_kr": 60000,
+          "container20_kr": 34000,
+          "container40hc_kr": 51500,
+          "opentop_kr": 70000,
+          "flatrack20_kr": 61000,
+          "flatrack40_kr": 90000,
+          "frakt_info": "Hormuzsundet är i praktiken stängt och Jebel Ali tar bara enstaka anlöp. Lossning i Khor Fakkan och lastbil vidare (ca 4 500 AED/container hos Emirates Line) plus nödtillägg 1 800/3 000 USD.",
+          "frakt_kallor": [
+            "https://straits.live (Hormuz i praktiken stängt, 24 nov 2026) · https://portinsight.io/ports/jebel-ali",
+            "https://www.emiratesline.com (lastbilstillägg Khor Fakkan, 4 500 AED)",
+            "https://www.maersk.com (Middle East operational updates 2026)",
+            "https://www.hapag-lloyd.com (prisannons Nordeuropa–Mellanöstern, april 2026)",
+            "https://www.greathensen.com/en/guide/flat-rack-container-guide.html (flat rack 1,5–3× vanlig container)"
+          ]
+        },
+        "max_alder": {},
+        "regler": [
+          {
+            "monster": "brandskad|vattenskad|översvämn|skrotbil|krockskad|haveri|reparationsobjekt",
+            "kategorier": [
+              "Lastbilar & fordon",
+              "Lastbilar med kran & lastväxlare",
+              "Bussar & specialfordon"
+            ],
+            "niva": "rod",
+            "text": "Brand-, vatten- och krockskadade fordon får inte importeras"
+          },
+          {
+            "monster": ".",
+            "kategorier": [
+              "Lastbilar & fordon",
+              "Lastbilar med kran & lastväxlare",
+              "Bussar & specialfordon"
+            ],
+            "niva": "gul",
+            "text": "Fordon kräver förhandsgodkännande (MoIAT) – kontrollera registreringsregler för äldre tunga fordon"
+          }
+        ],
+        "salj_pris_kategori": {
+          "Kompaktmaskiner": 0,
+          "Liftar & teleskoplastare": 0,
+          "Betongutrustning": 0,
+          "Krossar & sorterverk": 0,
+          "Grävmaskiner": 0,
+          "Hjullastare": 0,
+          "Dumprar": 0,
+          "Väg & packning": 0,
+          "Kranar": 0,
+          "Truckar & lager": 0,
+          "Skog": 0,
+          "Lantbruk": 0,
+          "Kraft, el & kompressorer": 0,
+          "Lastbilar & fordon": 0,
+          "Lastbilar med kran & lastväxlare": 0,
+          "Bussar & specialfordon": 0,
+          "Redskap & reservdelar": 0,
+          "Verkstad & industri": 0,
+          "Övrigt": 0,
+          "Containrar & bodar": 0
+        },
+        "info": "Ingen federal åldersgräns för begagnade entreprenadmaskiner. Fordon kräver godkännande från MoIAT och skadade fordon är förbjudna. Importören behöver handelslicens.",
+        "kallor": [
+          "https://seawayprojectcargo.com/en/data/used-machinery-import-rules"
+        ],
+        "populara": [
+          "Hjullastare",
+          "Grävmaskiner",
+          "Liftar & teleskoplastare",
+          "Kranar",
+          "Truckar & lager",
+          "Kraft, el & kompressorer"
+        ],
+        "populara_info": "Bygg, logistik och återexport i regionen"
+      },
+      {
+        "id": "irak",
+        "namn": "Irak",
+        "varmt": true,
+        "frakt": {
+          "hamn": "Aqaba (Jordanien) + lastbil till Irak",
+          "container_kr": 68000,
+          "roro_kr_per_fraktton": 1300,
+          "roro_minimum_kr": 35000,
+          "schablon_kr": 75000,
+          "container20_kr": 47000,
+          "container40hc_kr": 69500,
+          "opentop_kr": 90000,
+          "flatrack20_kr": 70000,
+          "flatrack40_kr": 110000,
+          "frakt_info": "Umm Qasr nås bara via Hormuz. De stora rederierna kör via Aqaba och lastbil ca 760 km till Irak (Mersin för norra Irak). Lastbilssträckan är uppskattad till 1 500–2 500 USD per container.",
+          "frakt_kallor": [
+            "https://splash247.com (Iraqi Line och landbryggor via Aqaba/Mersin, okt 2026)",
+            "https://www.bairdmaritime.com (Aqaba–Irak ca 760 km lastbil)",
+            "https://www.maersk.com (Emergency Contingency Surcharge Nordeuropa–Jeddah/Aqaba, mars 2026)",
+            "https://www.greathensen.com/en/guide/flat-rack-container-guide.html (flat rack 1,5–3× vanlig container)"
+          ]
+        },
+        "max_alder": {},
+        "regler": [
+          {
+            "monster": "brandskad|vattenskad|översvämn|skrotbil|krockskad|haveri|reparationsobjekt",
+            "kategorier": [
+              "Lastbilar & fordon",
+              "Lastbilar med kran & lastväxlare",
+              "Bussar & specialfordon"
+            ],
+            "niva": "rod",
+            "text": "Brand-, vatten- och krockskadade fordon får inte importeras"
+          },
+          {
+            "monster": ".",
+            "kategorier": [
+              "Lastbilar & fordon",
+              "Lastbilar med kran & lastväxlare",
+              "Bussar & specialfordon"
+            ],
+            "niva": "gul",
+            "text": "Kurdistan släpper bara in lastbilar från de 9 senaste årsmodellerna – federala Irak: kontrollera med COSQC/Bureau Veritas"
+          }
+        ],
+        "salj_pris_kategori": {
+          "Kompaktmaskiner": 0,
+          "Liftar & teleskoplastare": 0,
+          "Betongutrustning": 0,
+          "Krossar & sorterverk": 0,
+          "Grävmaskiner": 0,
+          "Hjullastare": 0,
+          "Dumprar": 0,
+          "Väg & packning": 0,
+          "Kranar": 0,
+          "Truckar & lager": 0,
+          "Skog": 0,
+          "Lantbruk": 0,
+          "Kraft, el & kompressorer": 0,
+          "Lastbilar & fordon": 0,
+          "Lastbilar med kran & lastväxlare": 0,
+          "Bussar & specialfordon": 0,
+          "Redskap & reservdelar": 0,
+          "Verkstad & industri": 0,
+          "Övrigt": 0,
+          "Containrar & bodar": 0
+        },
+        "info": "Ingen åldersgräns på maskiner enligt tillgängliga källor. Från 2026 förbud mot skadade fordon. Reglerna ändras ofta – kontrollera före varje affär.",
+        "kallor": [
+          "https://www.seawayexport.com/destinations/shipping-to-iraq",
+          "https://truckoo.com/en/blog/exporting-used-trucks-age-limits-import-rules-20-countries"
+        ],
+        "populara": [
+          "Kraft, el & kompressorer",
+          "Grävmaskiner",
+          "Hjullastare",
+          "Kranar",
+          "Dumprar",
+          "Lastbilar med kran & lastväxlare",
+          "Väg & packning"
+        ],
+        "populara_info": "Importberoende och elbrist, inga åldersgränser för maskiner"
+      },
+      {
+        "id": "libyen",
+        "namn": "Libyen",
+        "varmt": true,
+        "frakt": {
+          "hamn": "Tripoli",
+          "container_kr": 47000,
+          "roro_kr_per_fraktton": 900,
+          "roro_minimum_kr": 20000,
+          "schablon_kr": 50000,
+          "container20_kr": 34000,
+          "container40hc_kr": 49500,
+          "opentop_kr": 66000,
+          "flatrack20_kr": 61000,
+          "flatrack40_kr": 85000,
+          "frakt_info": "Nordeuropa → Tripoli, ofta via omlastning på Malta eller i Turkiet. UK–Tripoli: 20' 2 180–3 080 GBP, 40' 2 880–4 280 GBP, high cube 100–250 GBP mer. Kurs 13,2 kr/GBP.",
+          "frakt_kallor": [
+            "https://carexportsolutions.co.uk/container-shipping/libya",
+            "https://www.dtfulogistics.com (omlastning Malta/Istanbul)",
+            "https://www.greathensen.com/en/guide/flat-rack-container-guide.html (flat rack 1,5–3× vanlig container)",
+            "https://calculatecbm.com/flat-rack-calculator (flat rack 20–40 % dyrare än open top)"
+          ]
+        },
+        "max_alder": {
+          "lastbilar": 7
+        },
+        "max_alder_kategori": {
+          "Truckar & lager": 7,
+          "Lantbruk": 7,
+          "Liftar & teleskoplastare": 7
+        },
+        "varna_alder": {
+          "maskiner": 7
+        },
+        "regler": [
+          {
+            "monster": "brandskad|vattenskad|översvämn|skrotbil|krockskad|haveri|reparationsobjekt|skadeobjekt",
+            "kategorier": [
+              "Lastbilar & fordon",
+              "Lastbilar med kran & lastväxlare",
+              "Bussar & specialfordon",
+              "Truckar & lager"
+            ],
+            "niva": "rod",
+            "text": "Skadade fordon (salvage) får inte importeras"
+          },
+          {
+            "monster": ".",
+            "kategorier": [
+              "Kompaktmaskiner",
+              "Grävmaskiner",
+              "Hjullastare",
+              "Dumprar",
+              "Väg & packning",
+              "Kranar",
+              "Betongutrustning",
+              "Krossar & sorterverk",
+              "Skog",
+              "Kraft, el & kompressorer"
+            ],
+            "niva": "gul",
+            "fran_ar": 0,
+            "aldre_an": 7,
+            "text": "Gränsen på 7 år tillämpas ofta även på maskiner – kontrollera med importören"
+          }
+        ],
+        "salj_pris_kategori": {
+          "Kompaktmaskiner": 0,
+          "Liftar & teleskoplastare": 0,
+          "Betongutrustning": 0,
+          "Krossar & sorterverk": 0,
+          "Grävmaskiner": 0,
+          "Hjullastare": 0,
+          "Dumprar": 0,
+          "Väg & packning": 0,
+          "Kranar": 0,
+          "Truckar & lager": 0,
+          "Skog": 0,
+          "Lantbruk": 0,
+          "Kraft, el & kompressorer": 0,
+          "Lastbilar & fordon": 0,
+          "Lastbilar med kran & lastväxlare": 0,
+          "Bussar & specialfordon": 0,
+          "Redskap & reservdelar": 0,
+          "Verkstad & industri": 0,
+          "Övrigt": 0,
+          "Containrar & bodar": 0
+        },
+        "info": "Tunga fordon, truckar, traktorer och lastbilar över 7 år får inte importeras (personbilar max 5 år). Gränsen sägs ofta gälla även maskiner – kontrollera. Inspektionsintyg (Certificate of Inspection) krävs för alla varor. Från 30 september 2026 får varor för handel bara importeras via Centralbankens godkända bankkanaler (remburs). Frakten går till Tripoli (västra Libyen). Östra Libyen (Benghazi) har en annan myndighet med andra tullregler. Kontrollera köparen mot EU:s sanktionslista.",
+        "kallor": [
+          "https://www.japanesecartrade.com/import-regulation/libya",
+          "https://www.linearshipping.com/blogs/ship-car-usa-to-libya",
+          "https://verigates.bureauveritas.com (CBL Resolution 96/2015, Certificate of Inspection)",
+          "https://libyaherald.com/2026/09/goods-imported-for-trade-outside-official-banking-channels-banned-from-30-september-minister-of-economy",
+          "https://eur-lex.europa.eu (EU-förordning 2016/44 om Libyen)"
+        ],
+        "populara": [
+          "Kraft, el & kompressorer",
+          "Väg & packning",
+          "Betongutrustning",
+          "Krossar & sorterverk",
+          "Grävmaskiner",
+          "Verkstad & industri",
+          "Containrar & bodar"
+        ],
+        "populara_info": "Återuppbyggnad, vägbyggen och strömavbrott"
+      },
+      {
+        "id": "ostafrika",
+        "namn": "Kenya / Tanzania",
+        "varmt": true,
+        "frakt": {
+          "hamn": "Mombasa / Dar es Salaam",
+          "container_kr": 42000,
+          "roro_kr_per_fraktton": 1100,
+          "roro_minimum_kr": 28000,
+          "schablon_kr": 55000,
+          "container20_kr": 25000,
+          "container40hc_kr": 43500,
+          "opentop_kr": 59000,
+          "flatrack20_kr": 45000,
+          "flatrack40_kr": 76000,
+          "frakt_info": "Europa → Mombasa: 40' 2 557–5 067 USD (Pireus, nov 2026), 20' 1 412–2 771 USD (Valencia). Kurs 9,7 kr/USD.",
+          "frakt_kallor": [
+            "https://globy.com/freight-calculator (Rotterdam–Jeddah, Pireus/Valencia–Mombasa, nov 2026)",
+            "https://www.greathensen.com (Östafrika all-in 40' 4 800–5 000 USD, aug 2026)",
+            "https://www.greathensen.com/en/guide/flat-rack-container-guide.html (flat rack 1,5–3× vanlig container)"
+          ]
+        },
+        "max_alder": {
+          "lastbilar": 8
+        },
+        "varna_alder": {
+          "maskiner": 8
+        },
+        "regler": [
+          {
+            "monster": ".",
+            "kategorier": [
+              "Lastbilar & fordon",
+              "Lastbilar med kran & lastväxlare",
+              "Bussar & specialfordon"
+            ],
+            "niva": "rod",
+            "utom_flagga": "hogerstyrd",
+            "text": "Kräver högerstyrda fordon – svenska lastbilar är vänsterstyrda"
+          }
+        ],
+        "salj_pris_kategori": {
+          "Kompaktmaskiner": 0,
+          "Liftar & teleskoplastare": 0,
+          "Betongutrustning": 0,
+          "Krossar & sorterverk": 0,
+          "Grävmaskiner": 0,
+          "Hjullastare": 0,
+          "Dumprar": 0,
+          "Väg & packning": 0,
+          "Kranar": 0,
+          "Truckar & lager": 0,
+          "Skog": 0,
+          "Lantbruk": 0,
+          "Kraft, el & kompressorer": 0,
+          "Lastbilar & fordon": 0,
+          "Lastbilar med kran & lastväxlare": 0,
+          "Bussar & specialfordon": 0,
+          "Redskap & reservdelar": 0,
+          "Verkstad & industri": 0,
+          "Övrigt": 0,
+          "Containrar & bodar": 0
+        },
+        "info": "Kenya: fordon max 8 år och högerstyrda. Specialfordon (bygg- och lantbruksmaskiner) över 8 år kräver särskilda villkor hos KEBS. Förhandsinspektion (PVoC) krävs. Tanzania: ingen åldersgräns för maskiner.",
+        "kallor": [
+          "https://www.kra.go.ke/helping-tax-payers/facts-about-kra/category/6",
+          "https://www.money254.co.ke/post/kebs-sets-3-conditions-for-kenyans-importing-vehicles-beyond-8-year-limit-news",
+          "https://unetworld.com/import-regulation/Tanzania"
+        ],
+        "populara": [
+          "Lantbruk",
+          "Kompaktmaskiner",
+          "Skog",
+          "Kraft, el & kompressorer",
+          "Grävmaskiner"
+        ],
+        "populara_info": "Mekanisering av jordbruket och växande entreprenörer"
+      },
+      {
+        "id": "eu",
+        "namn": "EU / Östeuropa",
+        "varmt": false,
+        "frakt": {
+          "hamn": "Lastbil/färja inom EU",
+          "container_kr": 15000,
+          "roro_kr_per_fraktton": 0,
+          "roro_minimum_kr": 15000,
+          "schablon_kr": 18000,
+          "frakt_info": "Lastbil/färja inom EU. Inte omräknat i den här uppdateringen – be om offert."
+        },
+        "max_alder": {},
+        "regler": [
+          {
+            "monster": ".",
+            "kategorier": [
+              "Kompaktmaskiner",
+              "Liftar & teleskoplastare",
+              "Betongutrustning",
+              "Krossar & sorterverk",
+              "Grävmaskiner",
+              "Hjullastare",
+              "Dumprar",
+              "Väg & packning",
+              "Kranar",
+              "Truckar & lager",
+              "Skog",
+              "Lantbruk",
+              "Kraft, el & kompressorer"
+            ],
+            "niva": "gul",
+            "utom_flagga": "ce",
+            "fran_ar": 1995,
+            "text": "Ingen uppgift om CE-märkning – behövs normalt för att sälja maskinen inom EU"
+          }
+        ],
+        "salj_pris_kategori": {
+          "Kompaktmaskiner": 0,
+          "Liftar & teleskoplastare": 0,
+          "Betongutrustning": 0,
+          "Krossar & sorterverk": 0,
+          "Grävmaskiner": 0,
+          "Hjullastare": 0,
+          "Dumprar": 0,
+          "Väg & packning": 0,
+          "Kranar": 0,
+          "Truckar & lager": 0,
+          "Skog": 0,
+          "Lantbruk": 0,
+          "Kraft, el & kompressorer": 0,
+          "Lastbilar & fordon": 0,
+          "Lastbilar med kran & lastväxlare": 0,
+          "Bussar & specialfordon": 0,
+          "Redskap & reservdelar": 0,
+          "Verkstad & industri": 0,
+          "Övrigt": 0,
+          "Containrar & bodar": 0
+        },
+        "info": "Ingen tull inom EU. Försäljning till momsregistrerat företag i ett annat EU-land faktureras utan moms (omvänd skattskyldighet). Frakten är en uppskattning för vägtransport.",
+        "kallor": [],
+        "populara": [
+          "Grävmaskiner",
+          "Hjullastare",
+          "Kompaktmaskiner",
+          "Skog",
+          "Verkstad & industri",
+          "Lantbruk"
+        ],
+        "populara_info": "Entreprenörer och industri, ingen tull inom EU"
+      }
+    ],
+    "vald_marknad": "saudi",
+    "egen_max_alder": 15,
+    "usd_till_sek": 9.7,
+    "gbp_till_sek": 13.2
+  },
+  "sajter": [
+    {
+      "id": "klaravik",
+      "namn": "Klaravik",
+      "typ": "Auktion",
+      "aktiv": true,
+      "start": [
+        "https://www.klaravik.se/auktion/entreprenad/",
+        "https://www.klaravik.se/auktion/bygg/byggmaskiner/",
+        "https://www.klaravik.se/auktion/lantbruk/",
+        "https://www.klaravik.se/auktion/skogsbruk/",
+        "https://www.klaravik.se/auktion/industri-verkstad/",
+        "https://www.klaravik.se/auktion/liftar-kranar/",
+        "https://www.klaravik.se/auktion/entreprenad/generatorer/",
+        "https://www.klaravik.se/auktion/entreprenad/bodar-personalvagnar/",
+        "https://www.klaravik.se/auktion/fordon/"
+      ],
+      "annons_monster": "/auktion/produkt/\\d+",
+      "avgift": {
+        "okand": true
+      },
+      "avgift_info": "Inropsavgiften varierar per objekt och visas bara när du är inloggad på klaravik.se. Fyll i en egen uppskattning."
+    },
+    {
+      "id": "kvd",
+      "namn": "KVD",
+      "typ": "Auktion",
+      "aktiv": true,
+      "start": [
+        "https://www.kvd.se/en/transport-and-machinery",
+        "https://www.kvdcars.com/heavy-machinery"
+      ],
+      "annons_monster": "/auctions/[^?#]*\\d{5,}",
+      "avgift": {
+        "okand": true
+      },
+      "avgift_info": "Förmedlingsavgiften läses från varje annons (företagspris)."
+    },
+    {
+      "id": "retrade",
+      "namn": "Retrade",
+      "typ": "Auktion",
+      "aktiv": true,
+      "start": [
+        "https://retrade.eu/sv?category=construction",
+        "https://retrade.eu/sv?category=asphalt--road",
+        "https://retrade.eu/sv?category=truck--trailer",
+        "https://retrade.eu/sv?category=agriculture",
+        "https://retrade.eu/sv?category=forestry",
+        "https://retrade.eu/sv?category=industry"
+      ],
+      "annons_monster": "/auction/\\d+",
+      "bara_maskiner": true,
+      "avgift": {
+        "fast": 250,
+        "okand": true
+      },
+      "avgift_info": "Auktionsavgiften varierar och visas först vid budbekräftelsen. Betalningsavgift 250 kr per faktura ingår."
+    },
+    {
+      "id": "ritchie",
+      "namn": "Ritchie Bros (Sverige)",
+      "typ": "Auktion",
+      "aktiv": true,
+      "start": [
+        "https://www.rbauction.eu/cp/construction",
+        "https://www.rbauction.eu/cp/agriculture"
+      ],
+      "annons_monster": "/pdp/",
+      "maste_innehalla": "Sweden|Sverige",
+      "kort_maste_innehalla": "Sweden",
+      "avgift": {
+        "valuta": "EUR",
+        "trappa": [
+          [
+            5500,
+            15,
+            100,
+            0
+          ],
+          [
+            13500,
+            10,
+            825,
+            0
+          ],
+          [
+            79000,
+            4.85,
+            1350,
+            0
+          ],
+          [
+            null,
+            0,
+            0,
+            3850
+          ]
+        ]
+      },
+      "avgift_info": "Europa: 15 % upp till 5 500 €, 10 % (min 825 €) upp till 13 500 €, 4,85 % (min 1 350 €) upp till 79 000 €, därefter 3 850 €."
+    },
+    {
+      "id": "tovek",
+      "namn": "Tovek",
+      "typ": "Konkurs/auktion",
+      "aktiv": true,
+      "start": [
+        "https://tovek.se/auktioner/pagaende-auktioner"
+      ],
+      "annons_monster": "/auktion/rop/[^/]+/\\d+",
+      "lista_monster": "/auktion/(?!rop/)[^/]+/\\d+/[^/]+/\\d+",
+      "bara_maskiner": true,
+      "avgift": {
+        "okand": true
+      },
+      "avgift_info": "Slagavgiften läses från varje utrop."
+    },
+    {
+      "id": "psauction",
+      "namn": "PS Auction",
+      "typ": "Konkurs/auktion",
+      "aktiv": true,
+      "start": [
+        "https://psauction.se/search/typ=entreprenad",
+        "https://psauction.se/search/typ=fordon_tunga-fordon",
+        "https://psauction.se/search/typ=fordon_slap",
+        "https://psauction.se/search/typ=bygg_byggmaskiner",
+        "https://psauction.se/search/typ=bygg_kompressorer",
+        "https://psauction.se/search/typ=verkstad-industri",
+        "https://psauction.se/search/typ=bygg_container",
+        "https://psauction.se/search/typ=entreprenad_container"
+      ],
+      "annons_monster": "/item/view/\\d+",
+      "bara_maskiner": true,
+      "avgift": {
+        "okand": true
+      },
+      "avgift_info": "Serviceavgiften läses från varje objekt (ofta 16 %, minst 250 kr)."
+    },
+    {
+      "id": "riksauktioner",
+      "namn": "Riksauktioner",
+      "typ": "Konkurs/auktion",
+      "aktiv": true,
+      "start": [
+        "https://riksauktioner.se/alla-objekt"
+      ],
+      "annons_monster": "/objekt/\\d+",
+      "bara_maskiner": true,
+      "avgift": {
+        "procent": 12,
+        "min": 120,
+        "max": 25000
+      },
+      "avgift_info": "12 % av köpeskillingen, minst 120 kr, max 25 000 kr, exkl. moms."
+    },
+    {
+      "id": "netauktion",
+      "namn": "Netauktion (VAKab)",
+      "typ": "Konkurs/auktion",
+      "aktiv": false,
+      "start": [
+        "https://www.netauktion.se/"
+      ],
+      "annons_monster": "",
+      "notering": "Sajten tillåter inte automatisk hämtning (robots.txt).",
+      "avgift": {
+        "okand": true
+      },
+      "avgift_info": ""
+    },
+    {
+      "id": "kronofogden",
+      "namn": "Kronofogden",
+      "typ": "Konkurs/auktion",
+      "aktiv": false,
+      "start": [
+        "https://auktionstorget.kronofogden.se/Auctionsite_en.html"
+      ],
+      "annons_monster": "",
+      "notering": "Säljer främst fastigheter och lösöre. Kolla manuellt vid behov.",
+      "avgift": {},
+      "avgift_info": "Kronofogden tar ingen köparavgift."
+    },
+    {
+      "id": "blinto",
+      "namn": "Blinto",
+      "typ": "Auktion",
+      "aktiv": false,
+      "start": [
+        "https://www.blinto.se/category/entreprenad",
+        "https://www.blinto.se/category/lantbruk",
+        "https://www.blinto.se/category/skogsbruk",
+        "https://www.blinto.se/category/fordon"
+      ],
+      "annons_monster": "/auction/[^/?#]+-\\d+",
+      "avgift": {
+        "okand": true
+      },
+      "avgift_info": "Slagavgiften läses från varje objekt.",
+      "notering": "Sajten stoppar automatiska besök med ett robotskydd (Cloudflare). Sök manuellt på blinto.se."
+    },
+    {
+      "id": "budi",
+      "namn": "Budi",
+      "typ": "Konkurs/auktion",
+      "aktiv": true,
+      "start": [
+        "https://www.budi.se/kategori/entreprenad",
+        "https://www.budi.se/kategori/lastbilar",
+        "https://www.budi.se/kategori/fordon",
+        "https://www.budi.se/kategori/verktyg"
+      ],
+      "annons_monster": "/objekt/\\d+/(entreprenad|lastbilar|fordon|verktyg)/",
+      "bara_maskiner": true,
+      "avgift": {
+        "okand": true
+      },
+      "avgift_info": "Serviceavgiften läses från varje objekt.",
+      "md_version": true
+    },
+    {
+      "id": "swecon",
+      "namn": "Swecon (begagnat)",
+      "typ": "Fast pris",
+      "aktiv": true,
+      "start": [
+        "https://www.swecon.se/begagnat/"
+      ],
+      "annons_monster": "",
+      "avgift": {},
+      "avgift_info": "Fast pris från återförsäljare, ingen köparavgift."
+    },
+    {
+      "id": "catused",
+      "namn": "Cat Used (Zeppelin)",
+      "typ": "Fast pris",
+      "aktiv": false,
+      "start": [
+        "https://catused.cat.com/en/"
+      ],
+      "annons_monster": "",
+      "maste_innehalla": "Sweden|Sverige",
+      "notering": "Sökresultaten saknar vanliga länkar och kan inte läsas automatiskt. Sök manuellt på catused.cat.com.",
+      "avgift": {},
+      "avgift_info": "Fast pris från återförsäljare."
+    },
+    {
+      "id": "maskinera",
+      "namn": "Maskinera",
+      "typ": "Auktion",
+      "aktiv": true,
+      "start": [
+        "https://www.maskinera.se/auktioner/entreprenad",
+        "https://www.maskinera.se/auktioner/lantbruk",
+        "https://www.maskinera.se/auktioner/skogsbruk",
+        "https://www.maskinera.se/auktioner/fordon",
+        "https://www.maskinera.se/auktioner/industri-verkstad",
+        "https://www.maskinera.se/auktioner/liftar-kranar",
+        "https://www.maskinera.se/auktioner/bygg"
+      ],
+      "annons_monster": "/auktioner/produkt/[a-z0-9-]+-\\d{6,}",
+      "avgift": {
+        "okand": true
+      },
+      "avgift_info": "Inropsavgiften står i varje annons (t.ex. 14 900 kr exkl. moms) och läses in automatiskt. 25 % moms tillkommer på bud och avgift."
+    },
+    {
+      "id": "mascus",
+      "namn": "Mascus (handlare)",
+      "typ": "Fast pris",
+      "aktiv": true,
+      "start": [
+        "https://www.mascus.se/entreprenadmaskiner/gravmaskiner/se,country.html",
+        "https://www.mascus.se/entreprenadmaskiner/lastare/se,country.html",
+        "https://www.mascus.se/entreprenadmaskiner/dumprar/se,country.html",
+        "https://www.mascus.se/entreprenadmaskiner/liftar-kranar/se,country.html",
+        "https://www.mascus.se/entreprenadmaskiner/teleskoplastare/se,country.html"
+      ],
+      "annons_monster": "/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9]{8}\\.html$",
+      "avgift": {},
+      "avgift_info": "Fast pris direkt från handlare – ingen köparavgift. Priset anges exkl. moms."
+    },
+    {
+      "id": "auksjonen",
+      "namn": "Auksjonen.no",
+      "typ": "Auktion",
+      "aktiv": true,
+      "valuta": "NOK",
+      "start": [
+        "https://www.auksjonen.no/auksjoner/gravemaskin",
+        "https://www.auksjonen.no/auksjoner/minigraver",
+        "https://www.auksjonen.no/auksjoner/hjullaster",
+        "https://www.auksjonen.no/auksjoner/dumper",
+        "https://www.auksjonen.no/auksjoner/kompaktlaster",
+        "https://www.auksjonen.no/auksjoner/teleskoptruck",
+        "https://www.auksjonen.no/auksjoner/truck",
+        "https://www.auksjonen.no/auksjoner/lift",
+        "https://www.auksjonen.no/auksjoner/kraner",
+        "https://www.auksjonen.no/auksjoner/knuse_og_sikteutstyr",
+        "https://www.auksjonen.no/auksjoner/lastebil_og_henger",
+        "https://www.auksjonen.no/auksjoner/landbruk"
+      ],
+      "annons_monster": "/auksjon/[a-z_]+/[^/]+/\\d{5,}",
+      "avgift": {
+        "okand": true
+      },
+      "avgift_info": "Auksjonsgebyret står i varje annons (t.ex. 2 500 NOK exkl. mva) och läses in och räknas om till kronor. Norsk moms (25 %) tillkommer om objektet är mva-pliktigt – vid export kan den återbetalas mot tullpapper."
+    },
+    {
+      "id": "auktionshuset",
+      "namn": "Auktionshuset.dk",
+      "typ": "Konkurs/auktion",
+      "aktiv": true,
+      "valuta": "DKK",
+      "pris_exkl_moms": true,
+      "bara_maskiner": true,
+      "start": [
+        "https://www.auktionshuset.dk/kategorier/entreprenor",
+        "https://www.auktionshuset.dk/kategorier/entreprenor?page=2",
+        "https://www.auktionshuset.dk/kategorier/entreprenor?page=3"
+      ],
+      "annons_monster": "/auktioner/[^/]+/lots/[^/]+/",
+      "avgift": {
+        "procent": 20,
+        "min": 74
+      },
+      "avgift_info": "Salär 20 % av budet, minst 50 DKK per objekt, plus 25 % moms på bud och salär (totalt 50 % ovanpå budet inkl. moms). Sajtens pris \"inkl. moms og salær\" räknas inte – programmet använder budet."
+    },
+    {
+      "id": "euroauctions",
+      "namn": "Euro Auctions",
+      "typ": "Auktion",
+      "aktiv": true,
+      "bara_maskiner": true,
+      "start": [
+        "https://www.euroauctions.com/en/equipment-search/excavators?l1=Europe",
+        "https://www.euroauctions.com/en/equipment-search/loaders?l1=Europe",
+        "https://www.euroauctions.com/en/equipment-search/dumpers?l1=Europe",
+        "https://www.euroauctions.com/en/equipment-search/manlifts?l1=Europe",
+        "https://www.euroauctions.com/en/equipment-search/forklifts?l1=Europe",
+        "https://www.euroauctions.com/en/equipment-search/generators?l1=Europe",
+        "https://www.euroauctions.com/en/equipment-search/crushers-screeners?l1=Europe",
+        "https://www.euroauctions.com/en/equipment-search/dozers-motor-graders?l1=Europe",
+        "https://www.euroauctions.com/en/equipment-search/excavators?l1=United%20Kingdom",
+        "https://www.euroauctions.com/en/equipment-search/loaders?l1=United%20Kingdom",
+        "https://www.euroauctions.com/en/equipment-search/dumpers?l1=United%20Kingdom"
+      ],
+      "annons_monster": "/equipment-search/product/\\d+/",
+      "avgift": {
+        "stegvis": [
+          [
+            4500,
+            10
+          ],
+          [
+            null,
+            2.5
+          ]
+        ],
+        "valuta": "EUR"
+      },
+      "avgift_info": "Kommission 10 % på de första 4 500 (EUR i Tyskland/Spanien, GBP i Storbritannien) och 2,5 % på resten, per objekt, plus moms. Förhandsbud före liveauktionen visas inte som pris (slutpriset blir ofta mycket högre) – bara fasta priser i Marketplace räknas. Deposition krävs vid registrering (vanligen 10 000 GBP / 15 000 EUR).",
+      "ignorera_pris_om": "pre-bid",
+      "vanta_pa": "a[href*=\"/equipment-search/product/\"]"
+    }
+  ],
+  "konkurskallor": [
+    {
+      "id": "ackordscentralen",
+      "namn": "Ackordscentralen",
+      "url": "https://ackordscentralen.se/se/aktuellt/pagaende-forsaljningar",
+      "aktiv": true,
+      "lank_monster": "/pagaende-forsaljningar/."
+    },
+    {
+      "id": "lindahl",
+      "namn": "Advokatfirman Lindahl",
+      "url": "https://www.lindahl.se/aktuellt/uppdrag/",
+      "aktiv": true,
+      "lank_monster": "konkursanbud"
+    },
+    {
+      "id": "lmlaw",
+      "namn": "Lindskog Malmström",
+      "url": "https://lmlaw.se/affarsjuridik/obestand/",
+      "aktiv": true,
+      "lank_monster": "anbudsunderlag.*\\.pdf$|konkurs.*\\.pdf$"
+    },
+    {
+      "id": "glimstedt",
+      "namn": "Glimstedt (forsaljningar.se)",
+      "url": "https://www.forsaljningar.se/",
+      "aktiv": true,
+      "lank_monster": "/objekt/."
+    },
+    {
+      "id": "cms",
+      "namn": "CMS Wistrand",
+      "url": "https://cms.law/sv/swe/nyheter",
+      "aktiv": true
+    },
+    {
+      "id": "wesslau",
+      "namn": "Wesslau Advokatbyrå",
+      "url": "https://wesslauadvokatbyra.se/category/konkursanbud/",
+      "aktiv": true
+    },
+    {
+      "id": "kaiding",
+      "namn": "Advokatbyrån Kaiding",
+      "url": "https://kaiding.se/forsaljning-och-anbud/",
+      "aktiv": true,
+      "lank_monster": "/forsaljning-och-anbud/."
+    },
+    {
+      "id": "konrad",
+      "namn": "Konrad Advokater",
+      "url": "https://www.konradadvokater.se/aktuellt/categories/anbudsunderlag",
+      "aktiv": true,
+      "bara_rubriker": false,
+      "rubriker": true
+    },
+    {
+      "id": "styrks",
+      "namn": "Advokatfirman Styrks",
+      "url": "https://styrks.se/nyheter/",
+      "aktiv": true
+    },
+    {
+      "id": "mellemsaether",
+      "namn": "Advokatfirman Mellemsæther",
+      "url": "https://mellemsaether.se/konkursanbud/",
+      "aktiv": true
+    },
+    {
+      "id": "abersten",
+      "namn": "Abersten Advokatbyrå",
+      "url": "https://www.abersten.com/forsaljningar/",
+      "aktiv": true,
+      "lank_monster": "/forsaljningar/."
+    },
+    {
+      "id": "advokatgruppen",
+      "namn": "Advokatgruppen Mellansverige",
+      "url": "https://www.advokatgruppen.net/forsaljning/",
+      "aktiv": true,
+      "bara_rubriker": true
+    },
+    {
+      "id": "gullack",
+      "namn": "Gullack Advokatbyrå",
+      "url": "https://www.gullack.se/konkurser",
+      "aktiv": true,
+      "bara_rubriker": false,
+      "rubriker": true
+    },
+    {
+      "id": "carler",
+      "namn": "Advokatfirman Carler",
+      "url": "https://carler.se/aktuellt/",
+      "aktiv": true
+    }
+  ]
+}

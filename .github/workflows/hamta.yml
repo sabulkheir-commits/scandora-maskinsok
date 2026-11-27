@@ -1,0 +1,52 @@
+name: Hämta annonser
+
+on:
+  schedule:
+    # Två gånger per dygn, ca 05:13 och 13:13 svensk vintertid (tiderna anges i UTC)
+    - cron: "13 4,12 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hamta
+  cancel-in-progress: false
+
+jobs:
+  hamta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      TZ: Europe/Stockholm
+      NOMINATIM_EPOST: ${{ secrets.NOMINATIM_EPOST }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: maskinsok/requirements.txt
+
+      - name: Installera Playwright och Chromium
+        run: |
+          pip install -r maskinsok/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Hämta annonser och exportera till appen
+        run: python maskinsok/moln.py
+
+      - name: Spara resultatet
+        run: |
+          git config user.name "Scandora Maskinsök"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A docs/data maskinsok/maskiner.db
+          if git diff --cached --quiet; then
+            echo "Inga ändringar."
+          else
+            git commit -m "Nya annonser $(date +'%Y-%m-%d %H:%M')"
+            git pull --rebase --autostash || true
+            git push
+          fi
